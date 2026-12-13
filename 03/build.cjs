@@ -1,3 +1,4 @@
+require("fs").mkdirSync("work",{recursive:true}); require("fs").mkdirSync("release",{recursive:true}); require("fs").mkdirSync("pages",{recursive:true})
 const fs=require('fs'),sharp=require('sharp'),{PDFDocument}=require('pdf-lib'),crypto=require('crypto')
 const {frame,create,script}=require('./src/layout.cjs'),{execFileSync}=require('child_process')
 const args=process.argv.slice(2),edit=args.includes('--redraw'),init=args.includes('--init'),check=args.includes('--check'),indices=args.filter(x=>/^\d+$/.test(x)).map(Number)

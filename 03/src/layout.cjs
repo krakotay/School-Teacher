@@ -1,4 +1,4 @@
-const fs=require('fs'),sharp=require('sharp'),{createCanvas,GlobalFonts}=require('@napi-rs/canvas')
+const fs=require('fs'),sharp=require('sharp'),{createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas')
 const L=require('./layout.json'),words=require('./text.json'),ink='#17232b',jade='#104e55'
 GlobalFonts.registerFromPath('/usr/share/fonts/opentype/fira/FiraSansCondensed-Medium.otf','Measure')
 const measure=createCanvas(1,1).getContext('2d')
@@ -72,18 +72,21 @@ async function create(pc,n,key){
  let top=s===above,dy=top?1:-1,Y=top?45:y+h+gap,tip=x+w*(L.speaker[n]?.[k]??.5)
  if(s.say&&!L.speaker[n])throw Error('Speaker '+n)
  let center=s.say?400+(tip-400)*.72:n===52||n===56?400:top?306:494
+ if(n===33)center=466
  let cx=Math.round(Math.min(770-s.w/2,Math.max(30+s.w/2,center))),X=cx-s.w/2
  g=layer()
  if(s.say){
  box(g,X,Y,s.w,s.h,'white',ink,Math.min(83,s.h/2))
  let root=Math.max(cx-s.w*.225,Math.min(cx+s.w*.225,tip+(tip<400?55:-55)))
+ if(n===51&&k===1)root=664
  let end=gap+Math.round(h*(L.reach[n]?.[k]??.07))
  g.save();g.translate(root,top?Y+s.h-2:Y+2);g.scale(1,dy)
  g.beginPath();g.moveTo(-17,-5);g.quadraticCurveTo(-15,end*.34,tip-root,end);g.quadraticCurveTo(14,end*.39,17,-5)
  g.fillStyle='white';g.fill();g.stroke();box(g,-20,-11,40,10,'white');g.restore()
  }else if(s.thought){
  box(g,X,Y,s.w,s.h,n===52?'#fff1c8':'#e2f5f2',null,20)
- if(n!==52)for(let [z,r] of [[15,9],[34,5]]){g.beginPath();g.arc(cx+dy*z,(top?Y+s.h:Y)+dy*z,r,0,Math.PI*2);g.fillStyle='#73aba9';g.fill()}
+ if(n===33){let a=X-100,b=Y+s.h/2;g.save();g.beginPath();g.arc(a,b,62,0,Math.PI*2);g.strokeStyle=jade;g.lineWidth=6;g.stroke();g.clip();g.drawImage(await loadImage("art/6.png"),14,45,250,250,a-62,b-62,124,124);g.restore();for(let [pos,r] of [[X-12,7],[X-27,4]]){g.beginPath();g.arc(pos,b,r,0,Math.PI*2);g.fillStyle="#73aba9";g.fill()}}
+ if([4,31].includes(n))for(let [z,r] of [[15,9],[34,5]]){g.beginPath();g.arc(x+w*(n===4?.22:.29)-z*.35,(top?Y+s.h:Y)+dy*z,r,0,Math.PI*2);g.fillStyle='#73aba9';g.fill()}
  }else{box(g,X+6,Y+6,s.w,s.h,'#ecaa43');box(g,X,Y,s.w,s.h,'#fffaef',ink)}
  await add('Облако '+(k+1)+' · '+s.role,g.canvas.toBuffer('image/png'))
  let base=Math.round(Y+s.h/2-(s.lines.length-1)*s.lh/2+s.z*.34)
