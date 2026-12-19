@@ -72,6 +72,7 @@ let seq=0,offset=0
 async function save(i,end,ids,extra=''){
  let name=String(++seq).padStart(3,'0')+'.jpg'
  require("./brush.cjs")(ctx,seq)
+ await require("../reader/props.cjs")(ctx,label,rect,"02/"+name.slice(0,3),tw[42].split("\n").slice(1,9))
  await require("../reader/apply.cjs")(ctx,"02/"+name.slice(0,3))
  let h=Math.round(end)
  let lines=printed.slice(offset);offset=printed.length
@@ -81,7 +82,7 @@ async function save(i,end,ids,extra=''){
  if(process.env.READER)return require("../reader/capture.cjs").save(name,c,h)
  let data=await sharp(c.toBuffer('image/png')).extract({left:0,top:0,width:800,height:h}).jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()
  fs.writeFileSync('pages/'+name,data);console.log(name,i,ids,h,data.length)
- }
+ }else if(process.env.READER)require("../reader/capture.cjs").reset()
 }
 function schedule(){
  rect(86,97,628,808,'#e5c595',ink);rect(95,102,610,800,'#fff5db')

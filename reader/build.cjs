@@ -86,6 +86,5 @@ async function page({dir,ch,k,layers}){
  }
  const used=new Set(book.flat().flatMap(r=>r.slice(1)))
  fs.writeFileSync(site+'/book.js','const book='+JSON.stringify(book)+';\n')
- for(const f of fs.readdirSync(images))if(/^[a-f0-9]{18}\.(jpg|webp)$/.test(f)&&!used.has(f.split('.')[0]))fs.unlinkSync(images+'/'+f)
  console.log(book.map(x=>x.length),used.size)
 })()

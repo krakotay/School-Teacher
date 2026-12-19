@@ -6,7 +6,7 @@ for(let c=1;c<=5;c++){
   const layers=[]
   for(let l of JSON.parse(fs.readFileSync(dir+'/'+file))){
    const p=layers.at(-1)
-   if(l.m&&p&&l.z===p.z&&l.x===p.x&&l.w===p.w&&l.y>p.end&&l.y-p.end<1.3*l.z&&String(l.m)===String(p.m)){
+   if(l.col!=='#512719'&&l.m&&p&&l.z===p.z&&l.x===p.x&&l.w===p.w&&l.y>p.end&&l.y-p.end<1.3*l.z&&String(l.m)===String(p.m)){
     p.t+='\n'+l.t;p.end=l.y
    }else layers.push({...l,end:l.y})
   }

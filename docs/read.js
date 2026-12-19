@@ -7,25 +7,48 @@ const codes=['ru','en','zh'],params=new URLSearchParams(location.search)
 let l=Math.max(0,codes.indexOf(params.get('lang')||localStorage.lang||navigator.language.slice(0,2))),ch=Number(params.get('ch')||localStorage.ch||1)-1
 if(!book[ch])ch=0
 let t,observer,active=0,queue=[],serial=0
-const path=id=>'p/'+id+'.jpg'
+const path=(id,retry=false)=>'p/'+id+'.jpg'+(retry?'?retry='+Date.now():'')
+let checking
+// A tab may outlive a deployment. Reconcile by chapter and page, never by old file name.
+function refreshBook(){
+ if(checking)return checking
+ checking=(async()=>{
+  const response=await fetch('book.js?retry='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)})
+  if(!response.ok)return
+  const match=/^const book=(\[.*\]);\s*$/.exec(await response.text())
+  if(!match)return
+  const next=JSON.parse(match[1])
+  if(!Array.isArray(next)||next.length!==book.length||!next.every((chapter,c)=>
+   Array.isArray(chapter)&&chapter.length===book[c].length&&chapter.every(row=>
+   Array.isArray(row)&&row.length===4&&Number.isInteger(row[0])&&row[0]>0&&row.slice(1).every(id=>/^[a-f0-9]{18}$/.test(id)))))return
+  const redraw=next[ch].some((row,i)=>row[l+1]!==book[ch][i][l+1])
+  for(let c=0;c<book.length;c++)book[c].splice(0,book[c].length,...next[c])
+  if(redraw){
+   const i=pos(),f=main.children[i]
+   openChapter(ch,i,(scrollY+main.offsetTop-f.offsetTop)/f.offsetHeight)
+  }
+ })().catch(()=>{}).finally(()=>{checking=null})
+ return checking
+}
 function pump(){
  while(active<3&&queue.length){
   let f=queue.shift()
   if(!f.near||!f.isConnected||f.busy||f.done)continue
   f.busy=true;active++
-  const img=new Image(),timer=setTimeout(()=>{img.src='';finish(false)},35000)
+  const img=new Image(),timer=setTimeout(()=>{img.src='';finish(false)},65000)
   function finish(ok){
    if(!f.busy)return
    clearTimeout(timer);img.onerror=img.onload=null;active--;f.busy=false
    if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none'}
    else if(f.isConnected){
-    f.innerHTML='<button>↻ '+t[10]+'</button>'
+    if(f.tries===0||f.tries%4===0)refreshBook()
+    if(f.tries>0)f.innerHTML='<button>↻ '+t[10]+'</button>'
     f.onclick=()=>{if(!f.done){queue.unshift(f);pump()}}
-    setTimeout(()=>{if(f.near&&!f.done){queue.push(f);pump()}},Math.min(30000,1500*2**f.tries++))
+    setTimeout(()=>{if(f.near&&!f.done){queue.push(f);pump()}},Math.min(30000,750*2**f.tries++))
    }
    pump()
   }
-  img.alt=String(f.n);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=path(f.id)
+  img.alt=String(f.n);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=path(f.id,f.tries>0)
  }
 }
 function pos(){
@@ -74,7 +97,9 @@ slider.oninput=()=>jump(slider.value-1)
 lang.onchange=()=>{let i=pos(),f=main.children[i];l=lang.selectedIndex;openChapter(ch,i,(scrollY+main.offsetTop-f.offsetTop)/f.offsetHeight)}
 $('#menu').onclick=()=>panel.classList.toggle('open')
 main.onclick=()=>panel.classList.remove('open')
-addEventListener('online',()=>{queue.push(...Array.from(main.children).filter(f=>f.near));pump()})
+addEventListener('pageshow',e=>{if(e.persisted)refreshBook()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBook()})
+addEventListener('online',()=>{refreshBook();queue.push(...Array.from(main.children).filter(f=>f.near));pump()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')
 // Embed the selected JPEGs directly. Stream lengths and xref offsets are byte counts.
 function documentPDF(rows,bytes){
@@ -97,22 +122,24 @@ function documentPDF(rows,bytes){
  put('trailer\n<< /Root 1 0 R /Size '+offsets.length+' >>\nstartxref\n'+x+'\n%%EOF')
  return new Blob(parts,{type:'application/pdf'})
 }
+refreshBook()
 let busy=false
 pdf.onclick=async()=>{
  if(busy){serial++;return}
  busy=true
+ let retry=false
  const run=++serial,rows=book[ch],locale=l,name='School-0'+(ch+1)+'-'+codes[l]+'.pdf',data=[]
  pdf.textContent='× PDF'
  try{
  for(let i=0;i<rows.length&&run===serial;){
   $('#status').textContent='PDF · '+(i+1)+' / '+rows.length
   try{
-   const r=await fetch(path(rows[i][locale+1]),{signal:AbortSignal.timeout(45000)})
+   const r=await fetch(path(rows[i][locale+1],retry),{signal:AbortSignal.timeout(65000)})
    if(!r.ok)throw Error()
    let a=new Uint8Array(await r.arrayBuffer())
    if(a[0]!==255||a[1]!==216||a.at(-1)!==217)throw Error()
-   data.push(a);i++
-  }catch{$('#status').textContent=t[11];await new Promise(r=>setTimeout(r,2500))}
+   data.push(a);i++;retry=false
+  }catch{retry=true;await refreshBook();$('#status').textContent=t[11];await new Promise(r=>setTimeout(r,2500))}
  }
  if(run!==serial)return
  const a=document.createElement('a');a.href=URL.createObjectURL(documentPDF(rows,data));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)

@@ -138,8 +138,6 @@ ctx.restore()}}
  if(n==8)badge(221,115,98,-.14)
  if(n==25)badge(290,274,169,-.075)
  if(n==26)badge(180,277,107,-.18)
- if(n==38)badge(249,296,105,.18)
- if(n==43)badge(91,311,96,.18)
  ctx.restore()
  if(n>=15&&n<=21){ctx.fillStyle='#81615118';ctx.fillRect(x,y,w,h)}
  if(n==1){rect(0,1055,800,230,'#12383f');label('ШКОЛА УЧИТЕЛЯ',400,1134,'b',90,'#fff9e6');label('Г Л А В А    1     /     У Ч И Т Е Л Ь',400,1217,'s',30,'#f6c372')}
@@ -156,6 +154,7 @@ ctx.restore()}}
  let name=String(n).padStart(3,'0')
  require("./brush.cjs")(ctx,n)
  require("./arms.cjs")(ctx,n)
+ await require("../reader/props.cjs")(ctx,label,rect,"01/"+name)
  await require("../reader/apply.cjs")(ctx,"01/"+name)
  if(process.env.READER)return require("../reader/capture.cjs").save(name,c,end)
  let buf=await sharp(c.toBuffer('image/png')).extract({left:0,top:0,width:800,height:end}).jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()

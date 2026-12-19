@@ -2,6 +2,7 @@ const fs=require('fs')
 const dir='../reader/work/'+process.cwd().split('/').pop()
 fs.mkdirSync(dir,{recursive:true})
 let items=[]
+exports.reset=()=>{items=[]}
 exports.label=(ctx,t,x,y,f,z,col,w,stroke,d)=>{
  const {a,b,c,d:sy,e,f:ty}=ctx.getTransform()
  items.push({t,x,y,f,z,col,w,stroke,d,m:[a,b,c,sy,e,ty]})
