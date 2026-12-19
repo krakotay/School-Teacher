@@ -1,0 +1,120 @@
+const $=s=>document.querySelector(s),main=$('main'),lang=$('select'),slider=$('input'),pdf=$('#pdf'),panel=$('aside')
+const labels=[
+['Школа Учителя','Главы','Глава','Учитель','Первый ученик','Вторая ученица','Не по правилам','Сила и мастерство','Далее','К началу','Повторить','Ожидание сети','Скачать главу в PDF'],
+['The Teacher’s School','Chapters','Chapter','The Teacher','The First Student','The Second Student','Against the Rules','Power and Skill','Next','Back to start','Retry','Waiting for network','Download chapter as PDF'],
+['师父的学堂','目录','第','师父','开山弟子','第二个徒弟','不合规矩','力量与技巧','下一话','回到开头','重试','等待网络连接','下载本话 PDF']]
+const codes=['ru','en','zh'],params=new URLSearchParams(location.search)
+let l=Math.max(0,codes.indexOf(params.get('lang')||localStorage.lang||navigator.language.slice(0,2))),ch=Number(params.get('ch')||localStorage.ch||1)-1
+if(!book[ch])ch=0
+let t,observer,active=0,queue=[],serial=0
+const path=id=>'p/'+id+'.jpg'
+function pump(){
+ while(active<3&&queue.length){
+  let f=queue.shift()
+  if(!f.near||!f.isConnected||f.busy||f.done)continue
+  f.busy=true;active++
+  const img=new Image(),timer=setTimeout(()=>{img.src='';finish(false)},35000)
+  function finish(ok){
+   if(!f.busy)return
+   clearTimeout(timer);img.onerror=img.onload=null;active--;f.busy=false
+   if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none'}
+   else if(f.isConnected){
+    f.innerHTML='<button>↻ '+t[10]+'</button>'
+    f.onclick=()=>{if(!f.done){queue.unshift(f);pump()}}
+    setTimeout(()=>{if(f.near&&!f.done){queue.push(f);pump()}},Math.min(30000,1500*2**f.tries++))
+   }
+   pump()
+  }
+  img.alt=String(f.n);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=path(f.id)
+ }
+}
+function pos(){
+ const i=Math.max(0,Array.from(main.children).findLastIndex(f=>f.getBoundingClientRect().top<=innerHeight*.4))
+ slider.value=i+1;$('article span').textContent=(i+1)+' / '+slider.max
+ localStorage['p'+ch]=i
+ return i
+}
+function jump(i,ratio=0){
+ const el=main.children[i]||main.firstChild
+ window.scrollTo(0,el.offsetTop+ratio*el.offsetHeight-main.offsetTop)
+ pos()
+}
+function openChapter(index,page=0,ratio=0){
+ ch=index;localStorage.ch=ch+1;lang.selectedIndex=l;localStorage.lang=codes[l];t=labels[l]
+ document.documentElement.lang=l===2?'zh-Hans':codes[l]
+ document.title=t[ch+3]+' · '+t[0];$('strong').textContent=t[0];$('h2').textContent=t[1]
+ history.replaceState(null,'','?ch='+(ch+1)+'&lang='+codes[l])
+ pdf.title=t[12];panel.classList.remove('open')
+ $('nav').replaceChildren(...book.map((_,i)=>{
+  const b=document.createElement('button');b.className=i===ch?'on':''
+  b.innerHTML='<img alt="" src="'+i+'.webp"><div><small>'+t[2]+' 0'+(i+1)+(l===2?' 话':'')+'</small>'+t[i+3]+'</div>'
+  b.onclick=()=>openChapter(i);return b
+ }))
+ observer?.disconnect();queue=[]
+ slider.max=book[ch].length
+ main.replaceChildren(...book[ch].map((row,i)=>{
+  let f=document.createElement('figure');f.id=row[l+1];f.n=i+1;f.tries=0;f.style.aspectRatio='800/'+row[0];return f
+ }))
+ $('footer').innerHTML='<button>'+(ch===4?t[9]+' ↑':t[8]+' · '+t[4+ch]+' →')+'</button>'
+ $('footer button').onclick=()=>openChapter((ch+1)%5)
+ jump(page,ratio)
+ observer=new IntersectionObserver(entries=>{
+  for(let {target:f,isIntersecting:v} of entries){
+   f.near=v
+   if(v&&!f.done){f.style.backgroundImage='url(p/'+f.id+'.webp)';queue.push(f)}
+  }
+  queue.sort((a,b)=>Math.abs(a.n-slider.value)-Math.abs(b.n-slider.value));pump()
+ },{rootMargin:'115% 0px'})
+ for(let f of main.children)observer.observe(f)
+}
+history.scrollRestoration='manual'
+openChapter(ch,Number(params.get('page'))-1>=0?Number(params.get('page'))-1:Number(localStorage['p'+ch]||0))
+addEventListener('scroll',pos,{passive:true})
+slider.oninput=()=>jump(slider.value-1)
+lang.onchange=()=>{let i=pos(),f=main.children[i];l=lang.selectedIndex;openChapter(ch,i,(scrollY+main.offsetTop-f.offsetTop)/f.offsetHeight)}
+$('#menu').onclick=()=>panel.classList.toggle('open')
+main.onclick=()=>panel.classList.remove('open')
+addEventListener('online',()=>{queue.push(...Array.from(main.children).filter(f=>f.near));pump()})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')
+// Embed the selected JPEGs directly. Stream lengths and xref offsets are byte counts.
+function documentPDF(rows,bytes){
+ const parts=[],offsets=[0];let size=0
+ function put(s){parts.push(s);size+=s.length}
+ function obj(id,data){offsets[id]=size;put(id+' 0 obj\n'+data+'\nendobj\n')}
+ put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
+ obj(2,'<< /Type /Pages /Count '+rows.length+' /Kids ['+rows.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>')
+ rows.forEach(([h],i)=>{
+ const n=3+3*i,cmd='q 800 0 0 '+h+' 0 0 cm /I Do Q'
+ obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 '+h+'] /Resources << /XObject << /I '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>')
+ obj(n+1,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream')
+ offsets[n+2]=size
+ put((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 800 /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes[i].length+' >>\nstream\n')
+ put(bytes[i]);put('\nendstream\nendobj\n')
+ })
+ let x=size
+ put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n')
+ for(let n of offsets.slice(1))put(String(n).padStart(10,'0')+' 00000 n \n')
+ put('trailer\n<< /Root 1 0 R /Size '+offsets.length+' >>\nstartxref\n'+x+'\n%%EOF')
+ return new Blob(parts,{type:'application/pdf'})
+}
+let busy=false
+pdf.onclick=async()=>{
+ if(busy){serial++;return}
+ busy=true
+ const run=++serial,rows=book[ch],locale=l,name='School-0'+(ch+1)+'-'+codes[l]+'.pdf',data=[]
+ pdf.textContent='× PDF'
+ try{
+ for(let i=0;i<rows.length&&run===serial;){
+  $('#status').textContent='PDF · '+(i+1)+' / '+rows.length
+  try{
+   const r=await fetch(path(rows[i][locale+1]),{signal:AbortSignal.timeout(45000)})
+   if(!r.ok)throw Error()
+   let a=new Uint8Array(await r.arrayBuffer())
+   if(a[0]!==255||a[1]!==216||a.at(-1)!==217)throw Error()
+   data.push(a);i++
+  }catch{$('#status').textContent=t[11];await new Promise(r=>setTimeout(r,2500))}
+ }
+ if(run!==serial)return
+ const a=document.createElement('a');a.href=URL.createObjectURL(documentPDF(rows,data));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }finally{busy=false;pdf.textContent='↓ PDF';$('#status').textContent=''}
+}
