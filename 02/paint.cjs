@@ -29,7 +29,9 @@ function portrait(q,x,y,r){
  ctx.restore();circ(x,y,r,'transparent',ink,3.8)
 }
 const cols={T:'#e5f6f4',G:'#fff4d6',A:'#f6edff'}
-function spec([r,t],i,small=false){
+const lettering=require('../reader/lettering.cjs')
+function spec([r,ru],i,small=false){
+ let t=lettering.original(ru)
  let kind='TG A'.replace(' ','').includes(r)?'say':r=='M'?'mind':'narr'
  if(i==56)kind="say";let z=t.length>73?36:t.length>35?38:41,f=kind=='mind'?'i':kind=='say'?'s':'r'
  if(i==10||i==23||t==='МАМА?!'||t==='ДА БЛИН!'||t==='Некоторые?!'||t==='Берите!'||t==='Молчи!'||i==18){z=i==23?77:49;f='h'}
@@ -37,7 +39,12 @@ function spec([r,t],i,small=false){
  if(small)z=Math.min(39,z)
  font(f,z)
  let lines=wrap(t,Math.min(small?445:592,t.length>36?585:467)),lh=Math.ceil(z*1.17),h=lh*lines.length+(kind=='say'?52:43),w=Math.ceil(Math.max(...lines.map(v=>ctx.measureText(v).width)))+(kind=='say'?106:64)
- return {r,t,kind,lines,z,f,lh,h,w:Math.min(w,small?562:730)}
+ w=Math.min(w,small?562:730)
+ if(t!==ru&&!process.env.READER){
+  const fit=lettering.fit(ctx,ru,f,z,w-66,lh*lines.length)
+  lines=fit.lines;z=fit.z;lh=fit.lh
+ }
+ return {r,t:ru,kind,lines,z,f,lh,h,w}
 }
 function bubble(s,pos,y,mode,tip,len=0){
  let {kind,lines,lh,h,w,t,r,f,z}=s,x=Math.min(Math.max(w/2+26,pos),774-w/2),u=y+h/2;

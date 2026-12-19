@@ -1,4 +1,5 @@
 const fs=require('fs')
+const layout=require('./ru-layout.json')
 const items=[],pages=[]
 for(let c=1;c<=5;c++){
  const ch='0'+c,dir=__dirname+'/work/'+ch
@@ -12,6 +13,12 @@ for(let c=1;c<=5;c++){
   }
   for(const l of layers){
     let key=l.t.replace(/\s+/g,' ').trim()
+    // Reuse the translation and its original typesetting until it is revised.
+    if(l.b && layout[key]){
+      const {key:old,t,b,z}=layout[key]
+      Object.assign(l,{t,b,z})
+      key=old
+    }
     if(!items.includes(key))items.push(key)
     l.id=items.indexOf(key)
     if(require.main===module&&!items.slice(0,-1).includes(key))console.log(l.id,key)

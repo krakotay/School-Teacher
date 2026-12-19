@@ -8,8 +8,9 @@ function path(s,fill,stroke=null,d=3){const p=new Path2D(s);if(fill){ctx.fillSty
 function font(f,z){ctx.font=z+'px Type'+f;ctx.textAlign='center';ctx.textBaseline='middle'}
 function label(t,x,y,f,z,col,w=760,stroke=null,d=8){if(process.env.READER)return require("../reader/capture.cjs").label(ctx,t,x,y,f,z,col,w,stroke,d);font(f,z);ctx.fillStyle=col;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=d;ctx.strokeText(t,x,y,w)}ctx.fillText(t,x,y,w)}
 function wrap(t,max){let a=[],l='';for(let w of t.split(' ')){if(ctx.measureText(l+' '+w).width>max&&l){a.push(l);l=''}l+=(l?' ':'')+w}a.push(l);if(a.length>1&&a.at(-1).length<7){let b=a.at(-2).split(' ');if(b.length>=3){a[a.length-1]=b.pop()+' '+a.at(-1);a[a.length-2]=b.join(' ')}}return a}
+const lettering=require('../reader/lettering.cjs')
 function block(pair,top,k,op,draw=false,cy=0,limit=800){
- let [role,t]=pair;let thought=role=='M',voice=role=='V',nar=role=='N',speech=!thought&&!nar&&!voice;
+ let [role,ru]=pair,t=lettering.original(ru);let thought=role=='M',voice=role=='V',nar=role=='N',speech=!thought&&!nar&&!voice;
  let size=(t.length>80?35:t.length>45?37:40),face=speech?'s':thought?'i':'r'
  if([23,58,7].includes(k)||k==24&&top){size=48;face='h'}
  font(face,size)
@@ -28,6 +29,10 @@ function block(pair,top,k,op,draw=false,cy=0,limit=800){
  }else if(nar){rect(x-w/2+6,y-h/2+6,w,h,gold);rect(x-w/2,y-h/2,w,h,'#fffaf0',ink)}
  else if(voice){rect(x-w/2,y-h/2,w,h,'#fff1d9',null,7);rect(x-w/2,y-h/2,6,h,'#a94b26')}
  else{rect(x-w/2,y-h/2,w,h,'#e2f5f2',null,21);let s=top?1:-1;for(let i=0;i<2;i++){let r=i?5:9;rect(x+(top?1:-1)*(w*.26+i*13)-r,y+s*(h/2+14+i*18)-r,r*2,r*2,'#83bdbb',null,r)}}
+ if(t!==ru&&!process.env.READER){
+  const fit=lettering.fit(ctx,ru,face,size,w-62,lh*lines.length)
+  lines=fit.lines;size=fit.z;lh=fit.lh
+ }
  lines.forEach((v,i)=>label(v,x,y+(i-(lines.length-1)/2)*lh+1,face,size,thought?jade:ink,w-35))
  return h
 }
