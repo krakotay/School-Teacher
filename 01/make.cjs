@@ -155,6 +155,8 @@ ctx.restore()}}
  off=y+h+46; if(n==27||n==42){off+=63;end+=63}for(let el of after){let target=el[0]=='T'?200:el[0]=='S'?590:395;if(n==27)target=150;if(n==42)target=665;if(below.includes(n))target=from[n]||target;off+=block(el,false,n,target,true,off)+46}
  let name=String(n).padStart(3,'0')
  require("./brush.cjs")(ctx,n)
+ require("./arms.cjs")(ctx,n)
+ await require("../reader/apply.cjs")(ctx,"01/"+name)
  if(process.env.READER)return require("../reader/capture.cjs").save(name,c,end)
  let buf=await sharp(c.toBuffer('image/png')).extract({left:0,top:0,width:800,height:end}).jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()
  fs.writeFileSync('pages/'+name+'.jpg',buf)

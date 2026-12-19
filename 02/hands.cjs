@@ -7,11 +7,15 @@ function hands(id){
  fill('M12 108H16V158H12Z','#ad8b7b')
  line('M15 108V157',.75,'#906d61')
  const a='M19 176 L20 155 Q16 152 14 145 L9 136 Q7 130 11 131 Q13 131 18 137 L16 117 Q16 112 20 114 Q22 115 24 131 L23 112 Q24 107 28 111 L30 130 L31 114 Q32 110 35 113 L36 132 L39 121 Q42 118 43 122 L41 143 Q41 149 37 154 L41 161'
+ ctx.save();ctx.beginPath();ctx.rect(0,90,70,64);ctx.clip();ctx.translate(57,0);ctx.scale(-1,1)
  draw(a,'#ffd5b5',1.6)
  fill('M21 153 Q30 157 39 147 L36 154 L39 161 L20 187Z','#f4b793')
  fill('M20 155L25 159L20 189Z','#ffd4b1')
+ ctx.restore()
+ fill('M20 153 L37 154 L41 161 L20 192Z','#f4b793')
+ fill('M21 155L25 158L20 188Z','#ffd5b5')
  line('M20 192 Q17 173 20 155 M37 154 L41 161 L20 192',1.6)
- line('M18 137 Q25 141 24 148 M24 137 Q29 135 36 137 M32 153 L36 154',.86,'#ab6049')
+ line('M39 137 Q32 141 33 148 M33 137 Q28 135 21 137 M25 153 L21 154',.86,'#ab6049')
  }
  if(id==16){
  // Rebuild the rear sleeve and the nearer hanging sleeve as separate silhouettes.

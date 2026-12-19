@@ -72,6 +72,7 @@ let seq=0,offset=0
 async function save(i,end,ids,extra=''){
  let name=String(++seq).padStart(3,'0')+'.jpg'
  require("./brush.cjs")(ctx,seq)
+ await require("../reader/apply.cjs")(ctx,"02/"+name.slice(0,3))
  let h=Math.round(end)
  let lines=printed.slice(offset);offset=printed.length
  if(h>1280)throw Error([name,h,i])
