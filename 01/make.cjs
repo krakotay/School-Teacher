@@ -103,6 +103,7 @@ async function render(n){
  if(n==35){rect(217,51,366,68,ink);label('На следующий день.',400,86,'r',34,'white')}
  art(n,x,y,w,h)
  if(![1,6,39,60].includes(n)){ctx.lineWidth=3.4;ctx.strokeStyle=ink;ctx.strokeRect(x+1.6,y+1.6,w-3.2,h-3.2)}
+ await require("../reader/covers.cjs")(ctx,"01/"+String(n).padStart(3,"0"))
  if(n==6||n==39)book(x,y,w)
  if(n==32){books(x,y,w);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(x+1.5,y+1.5,w-3,h-3)}
  if([27,42].includes(n))cameo(n,y+h-22)
@@ -141,6 +142,13 @@ ctx.restore()}}
  ctx.restore()
  if(n>=15&&n<=21){ctx.fillStyle='#81615118';ctx.fillRect(x,y,w,h)}
  if(n==1){rect(0,1055,800,230,'#12383f');label('ШКОЛА УЧИТЕЛЯ',400,1134,'b',90,'#fff9e6');label('Г Л А В А    1     /     У Ч И Т Е Л Ь',400,1217,'s',30,'#f6c372')}
+ if(n===16){
+  fs.mkdirSync("../reader/work",{recursive:true})
+  const file="../reader/work/duel.png"
+  require("child_process").execFileSync("photocraft-cli",["convert","016.pcraft",file])
+  ctx.drawImage(await loadImage(file),4,46,792,792,4,46,792,792)
+  path("M315 240Q320 193 370 155M304 221Q309 188 343 166M227 283Q267 287 300 317M239 300Q268 305 284 320",null,"#44332e",1.9)
+ }
  if(n==16){ctx.save();ctx.translate(570,y+70);ctx.rotate(-.16);label('ДЗЫНЬ!',0,0,'h',83,ink,370,'white',12);ctx.restore()}
  if(n==60){ctx.save();ctx.translate(400,91);ctx.rotate(-.05);label('У МЕНЯ БУДУТ',0,-32,'h',85,'#f8bc43',740,ink,11);label('УЧЕНИКИ!!!',0,53,'h',106,'#fff6d8',748,ink,11);ctx.restore()
  rect(34,952,732,222,"white");path("M34 951 H765 M34 959 H765",null,ink,3);ctx.drawImage(imgs[56],6,1352,500,177,34,960,732,209)

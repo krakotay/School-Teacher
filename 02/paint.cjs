@@ -72,6 +72,7 @@ let seq=0,offset=0
 async function save(i,end,ids,extra=''){
  let name=String(++seq).padStart(3,'0')+'.jpg'
  require("./brush.cjs")(ctx,seq)
+ await require("../reader/covers.cjs")(ctx,"02/"+name.slice(0,3))
  await require("../reader/props.cjs")(ctx,label,rect,"02/"+name.slice(0,3),tw[42].split("\n").slice(1,9))
  await require("../reader/apply.cjs")(ctx,"02/"+name.slice(0,3))
  let h=Math.round(end)

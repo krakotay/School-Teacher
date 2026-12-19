@@ -1,11 +1,4 @@
 {
-  "01/016": [
-    {
-      "file": "patches/arm.png",
-      "left": 291,
-      "top": 205
-    }
-  ],
   "01/015": [
     {
       "file": "patches/profile.png",
@@ -98,6 +91,20 @@
       "file": "patches/bye.png",
       "left": 0,
       "top": 305
+    }
+  ],
+  "01/036": [
+    {
+      "file": "patches/greet.png",
+      "left": 0,
+      "top": 0
+    }
+  ],
+  "01/035": [
+    {
+      "left": 275,
+      "top": 522,
+      "file": "patches/seller.png"
     }
   ]
 }
