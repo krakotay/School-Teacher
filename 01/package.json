@@ -1,0 +1,1 @@
+{"name":"school-01","private":true,"dependencies":{"sharp":"0.35.5","@napi-rs/canvas":"0.1.100","pdf-lib":"1.17.1"},"scripts":{"build":"./publish.sh"}}
