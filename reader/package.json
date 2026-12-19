@@ -1,0 +1,1 @@
+{"name":"school-reader","private":true,"dependencies":{"sharp":"0.35.5","@napi-rs/canvas":"0.1.100"},"scripts":{"build":"cd .. && ./reader/rebuild.sh"}}

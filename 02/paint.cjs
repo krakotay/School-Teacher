@@ -71,6 +71,7 @@ const after=[2,4,8,10,12,14,16,18,23,25,33,39,44,52,54,56,57,69,70,71]
 let seq=0,offset=0
 async function save(i,end,ids,extra=''){
  let name=String(++seq).padStart(3,'0')+'.jpg'
+ require("./brush.cjs")(ctx,seq)
  let h=Math.round(end)
  let lines=printed.slice(offset);offset=printed.length
  if(h>1280)throw Error([name,h,i])
