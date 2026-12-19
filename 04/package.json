@@ -1,0 +1,1 @@
+{"name":"school-04","private":true,"dependencies":{"sharp":"0.35.5","@napi-rs/canvas":"0.1.100","pdf-lib":"1.17.1"},"scripts":{"build":"node build.cjs","init-pages":"node build.cjs --init"}}
