@@ -24,15 +24,16 @@ function plan(v,n){
  }
  if(lines.length>1&&lines.at(-1).length<8){
  let a=lines.at(-2).split(' ')
- if(a.length>=3){lines[lines.length-1]=a.pop()+' '+lines.at(-1);lines[lines.length-2]=a.join(' ')}
+ if(a.length>=3&&n!==43){lines[lines.length-1]=a.pop()+' '+lines.at(-1);lines[lines.length-2]=a.join(' ')}
  }
  const lh=Math.ceil(z*1.21),w=Math.min(738,Math.ceil(Math.max(...lines.map(width))*(emph?1.12:1.04))+(say?114:78))
  return {...v,say,thought,z,lines,w,h:lh*lines.length+(say?60:52),lh,emph}
 }
 async function create(pc,n,key){
  let tile=L.replace[n]||n,j=tile>56?tile-57:(tile-1)%6,num=tile>54&&tile<57?10:tile>56?11:Math.floor((tile-1)/6)+1
+ if(L.edits[n]) [num,j]=L.edits[n]
  let src=sharp('art/'+num+'.png'),m=await src.metadata()
- let [l,t,r,b]=L.crop[n]||[5,5,5,5],W=m.width/(num===10?1:2),H=m.height/(num===10?2:3)
+ let [l,t,r,b]=L.crop[n]||[19,19,19,19],W=m.width/(num===10?1:2),H=m.height/(num===10||L.edits[n]?2:3)
  src.extract({left:(num===10?0:j%2*W)+l,top:(num===10?(tile-55)*H:Math.floor(j/2)*H)+t,width:W-l-r,height:H-t-b})
  let lines=script(n).map(v=>plan(v,n)),down=L.below.includes(n)&&lines.length===1
  let above=down?null:lines[0],below=down?lines[0]:lines[1],gap=53
@@ -78,14 +79,13 @@ async function create(pc,n,key){
  if(s.say){
  box(g,X,Y,s.w,s.h,'white',ink,Math.min(83,s.h/2))
  let root=Math.max(cx-s.w*.225,Math.min(cx+s.w*.225,tip+(tip<400?55:-55)))
- if(n===51&&k===1)root=664
- let end=gap+Math.round(h*(L.reach[n]?.[k]??.07))
+ let end=gap+Math.round(h*(L.reach[n]?.[k]??.018))
  g.save();g.translate(root,top?Y+s.h-2:Y+2);g.scale(1,dy)
  g.beginPath();g.moveTo(-17,-5);g.quadraticCurveTo(-15,end*.34,tip-root,end);g.quadraticCurveTo(14,end*.39,17,-5)
  g.fillStyle='white';g.fill();g.stroke();box(g,-20,-11,40,10,'white');g.restore()
  }else if(s.thought){
  box(g,X,Y,s.w,s.h,n===52?'#fff1c8':'#e2f5f2',null,20)
- if(n===33){let a=X-100,b=Y+s.h/2;g.save();g.beginPath();g.arc(a,b,62,0,Math.PI*2);g.strokeStyle=jade;g.lineWidth=6;g.stroke();g.clip();g.drawImage(await loadImage("art/6.png"),14,45,250,250,a-62,b-62,124,124);g.restore();for(let [pos,r] of [[X-12,7],[X-27,4]]){g.beginPath();g.arc(pos,b,r,0,Math.PI*2);g.fillStyle="#73aba9";g.fill()}}
+ if(n===33){let a=X-100,b=Y+s.h/2;g.save();g.beginPath();g.arc(a,b,62,0,Math.PI*2);g.strokeStyle=jade;g.lineWidth=6;g.stroke();g.clip();g.drawImage(await loadImage("art/6.png"),51,111,475,475,a-62,b-62,124,124);g.restore();for(let [pos,r] of [[X-12,7],[X-27,4]]){g.beginPath();g.arc(pos,b,r,0,Math.PI*2);g.fillStyle="#73aba9";g.fill()}}
  if([4,31].includes(n))for(let [z,r] of [[15,9],[34,5]]){g.beginPath();g.arc(x+w*(n===4?.22:.29)-z*.35,(top?Y+s.h:Y)+dy*z,r,0,Math.PI*2);g.fillStyle='#73aba9';g.fill()}
  }else{box(g,X+6,Y+6,s.w,s.h,'#ecaa43');box(g,X,Y,s.w,s.h,'#fffaef',ink)}
  await add('Облако '+(k+1)+' · '+s.role,g.canvas.toBuffer('image/png'))
