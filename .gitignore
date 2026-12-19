@@ -2,3 +2,10 @@ node_modules
 work/
 *.bak
 *.autosave*
+/0*/release/
+/01/pages/
+/02/pages/
+/02/meta.json
+/docs/p/
+/docs/book.js
+/docs/*.webp

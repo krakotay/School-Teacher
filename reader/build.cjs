@@ -53,7 +53,7 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,18)
 async function encode(src){
  const {data,info}=await sharp(src).flatten({background:'#ffffff'}).jpeg({quality:87,progressive:true,chromaSubsampling:'4:4:4'}).toBuffer({resolveWithObject:true})
  const name=hash(data)
- if(!fs.existsSync(images+'/'+name+'.jpg')){
+ if(!fs.existsSync(images+'/'+name+'.jpg')||!fs.existsSync(images+'/'+name+'.webp')){
   fs.writeFileSync(images+'/'+name+'.jpg',data)
   await sharp(data).resize(144).webp({quality:55}).toFile(images+'/'+name+'.webp')
  }
@@ -83,6 +83,10 @@ async function page({dir,ch,k,layers}){
    const p=part[j],chapter=book[p.ch-1]??=[]
    chapter.push([row[0][1],...row.map(x=>x[0])])
   })
+ }
+ for(const [i,chapter] of book.entries()){
+  const cover=chapter[0][1]
+  await sharp(images+'/'+cover+'.jpg').resize(142,142,{position:'centre'}).webp({quality:85}).toFile(site+'/'+i+'.webp')
  }
  const used=new Set(book.flat().flatMap(r=>r.slice(1)))
  fs.writeFileSync(site+'/book.js','const book='+JSON.stringify(book)+';\n')

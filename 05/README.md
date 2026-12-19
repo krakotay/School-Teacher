@@ -1,6 +1,6 @@
 # Глава 5. Сила и мастерство
 
-[Читать](release/School-05.html) · [PDF](release/School-05.pdf) · [Webtoon](release/School-05-Webtoon.zip) · [Указатель кадров](INDEX.md)
+[Читать](https://krakotay.github.io/School-Teacher/?lang=ru&ch=5) · [Скачать выпуск](https://github.com/krakotay/School-Teacher/releases) · [Указатель кадров](INDEX.md)
 
 60 кадров сценария разбиты на 72 страницы. Номера файлов в pages совпадают с номерами страниц PDF. Воспоминания на страницах 003 и 068 используют рисунки из 04/art/14x.png и 04/art/15x.png.
 

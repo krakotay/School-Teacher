@@ -1,0 +1,83 @@
+name: Comic
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install PhotoCraft and fonts
+        run: |
+          curl -fsSL https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.deb -o photocraft.deb
+          echo "56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2  photocraft.deb" | sha256sum -c
+          sudo apt-get update
+          sudo apt-get install -y ./photocraft.deb fonts-noto-cjk
+          sudo mkdir -p /usr/share/fonts/opentype/fira
+          for face in Condensed-{Regular,Medium,MediumItalic,SemiBold,Bold,ExtraBold,Heavy,HeavyItalic} -{Medium,MediumItalic,HeavyItalic}; do
+            font="FiraSans$face.otf"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/pop-os/fonts/2da23d5e76bf724c49875e8fd328e1fd5a6de80e/fira/$font" -o "$font"
+            sudo install -m 644 "$font" /usr/share/fonts/opentype/fira/
+          done
+          fc-cache -f
+      - name: Install shared dependencies
+        run: |
+          cp 01/package.json .
+          npm install --no-audit --no-fund
+      - if: github.event_name != 'release'
+        run: ./reader/rebuild.sh
+      - if: github.event_name != 'release'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - if: github.event_name == 'release'
+        run: |
+          for chapter in 01 02 03 04 05; do
+            "./$chapter/publish.sh"
+          done
+      - if: github.event_name == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapters
+          path: 0*/release/School-*
+          if-no-files-found: error
+
+  pages:
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: github-pages
+    runs-on: ubuntu-24.04
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: chapters
+      - run: gh release upload "$TAG" 0*/release/School-* --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

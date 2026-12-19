@@ -1,6 +1,6 @@
 # Глава 4. Не по правилам
 
-[Читать](release/School-04.html) · [PDF](release/School-04.pdf) · [Указатель кадров](INDEX.md)
+[Читать](https://krakotay.github.io/School-Teacher/?lang=ru&ch=4) · [Скачать выпуск](https://github.com/krakotay/School-Teacher/releases) · [Указатель кадров](INDEX.md)
 
 60 кадров сценария распределены по 72 документам PhotoCraft. Номера документов совпадают с номерами страниц PDF.
 
