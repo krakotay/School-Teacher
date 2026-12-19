@@ -37,7 +37,7 @@ async function create(pc,n,key){
  src.extract({left:(num===10?0:j%2*W)+l,top:(num===10?(tile-55)*H:Math.floor(j/2)*H)+t,width:W-l-r,height:H-t-b})
  let lines=script(n).map(v=>plan(v,n)),down=L.below.includes(n)&&lines.length===1
  let above=down?null:lines[0],below=down?lines[0]:lines[1],gap=53
- let y=45+(above?above.h+gap:0),foot=(below?below.h+gap:0)+(n===1?260:n===54?141:53)
+ let y=45+(above?above.h+gap:0),foot=(below?below.h+gap:0)+(n===1?260:n===54?141:n===15?142:53)
  let ratio=(H-t-b)/(W-l-r),w=Math.min(L.width[n],Math.floor((1280-y-foot)/ratio)),h=Math.round(w*ratio),x=Math.floor((800-w)/2),height=y+h+foot
  if(w<410)throw Error('Insufficient space '+n+' '+w)
  const {call,cmd}=pc
@@ -58,6 +58,7 @@ async function create(pc,n,key){
  if(stroke){g.strokeStyle=stroke;g.lineWidth=d;g.stroke()}
  }
  let g=layer();box(g,x+1.6,y+1.6,w-3.2,h-3.2,'transparent',ink,0,3.2)
+ if(n===15)box(g,183,height-118,434,82,'#12383f',null,10)
  if(n==1)box(g,0,height-212,800,212,'#12383f')
  if(n==54)box(g,240,height-107,320,3,jade)
  await add('Рамка',g.canvas.toBuffer('image/png'))
@@ -67,6 +68,7 @@ async function create(pc,n,key){
  if(a<0||b<0||c>800||d>height)throw Error('Text outside '+key+JSON.stringify(res))
  return res.bounds
  }
+ if(n===15)await type('Представление','Слабачка, 18 лет',400,height-62,43,700,'#fff9e6')
  if(n===1){await type('Название','ШКОЛА УЧИТЕЛЯ',400,height-97,89,900,'#fff9e6');await type('Глава','Г Л А В А    3     /     В Т О Р А Я   У Ч Е Н И Ц А',400,height-32,29,500,'#f6c372')}
  if(n===54)await type('Финал','КОНЕЦ ТРЕТЬЕЙ ГЛАВЫ',400,height-47,35,800,jade)
  for(let [k,s] of lines.entries()){
