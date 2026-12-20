@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s),main=$('main'),lang=$('select'),slider=$('input'),pdf=$('#pdf'),panel=$('aside')
 const labels=[
-['Школа Учителя','Главы','Глава','Учитель','Первый ученик','Вторая ученица','Не по правилам','Сила и мастерство','Далее','К началу','Повторить','Ожидание сети','Скачать главу в PDF'],
-['The Teacher’s School','Chapters','Chapter','The Teacher','The First Student','The Second Student','Against the Rules','Power and Skill','Next','Back to start','Retry','Waiting for network','Download chapter as PDF'],
-['师父的学堂','目录','第','师父','开山弟子','第二个徒弟','不合规矩','力量与技巧','下一话','回到开头','重试','等待网络连接','下载本话 PDF']]
+['Школа Учителя','Главы','Глава','Учитель','Первый ученик','Вторая ученица','Не по правилам','Сила и мастерство','Гениальная мечница','Далее','К началу','Повторить','Ожидание сети','Скачать главу в PDF'],
+['The Teacher’s School','Chapters','Chapter','The Teacher','The First Student','The Second Student','Against the Rules','Power and Skill','The Sword Prodigy','Next','Back to start','Retry','Waiting for network','Download chapter as PDF'],
+['师父的学堂','目录','第','师父','开山弟子','第二个徒弟','不合规矩','力量与技巧','天才女剑客','下一话','回到开头','重试','等待网络连接','下载本话 PDF']]
 const codes=['ru','en','zh'],params=new URLSearchParams(location.search)
 let l=Math.max(0,codes.indexOf(params.get('lang')||localStorage.lang||navigator.language.slice(0,2))),ch=Number(params.get('ch')||localStorage.ch||1)-1
 if(!book[ch])ch=0
@@ -42,7 +42,7 @@ function pump(){
    if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none'}
    else if(f.isConnected){
     if(f.tries===0||f.tries%4===0)refreshBook()
-    if(f.tries>0)f.innerHTML='<button>↻ '+t[10]+'</button>'
+    if(f.tries>0)f.innerHTML='<button>↻ '+t[11]+'</button>'
     f.onclick=()=>{if(!f.done){queue.unshift(f);pump()}}
     setTimeout(()=>{if(f.near&&!f.done){queue.push(f);pump()}},Math.min(30000,750*2**f.tries++))
    }
@@ -67,7 +67,7 @@ function openChapter(index,page=0,ratio=0){
  document.documentElement.lang=l===2?'zh-Hans':codes[l]
  document.title=t[ch+3]+' · '+t[0];$('strong').textContent=t[0];$('h2').textContent=t[1]
  history.replaceState(null,'','?ch='+(ch+1)+'&lang='+codes[l])
- pdf.title=t[12];panel.classList.remove('open')
+ pdf.title=t[13];panel.classList.remove('open')
  $('nav').replaceChildren(...book.map((_,i)=>{
   const b=document.createElement('button');b.className=i===ch?'on':''
   b.innerHTML='<img alt="" src="'+i+'.webp"><div><small>'+t[2]+' 0'+(i+1)+(l===2?' 话':'')+'</small>'+t[i+3]+'</div>'
@@ -78,8 +78,8 @@ function openChapter(index,page=0,ratio=0){
  main.replaceChildren(...book[ch].map((row,i)=>{
   let f=document.createElement('figure');f.id=row[l+1];f.n=i+1;f.tries=0;f.style.aspectRatio='800/'+row[0];return f
  }))
- $('footer').innerHTML='<button>'+(ch===4?t[9]+' ↑':t[8]+' · '+t[4+ch]+' →')+'</button>'
- $('footer button').onclick=()=>openChapter((ch+1)%5)
+ $('footer').innerHTML='<button>'+(ch===book.length-1?t[10]+' ↑':t[9]+' · '+t[4+ch]+' →')+'</button>'
+ $('footer button').onclick=()=>openChapter((ch+1)%book.length)
  jump(page,ratio)
  observer=new IntersectionObserver(entries=>{
   for(let {target:f,isIntersecting:v} of entries){
@@ -139,7 +139,7 @@ pdf.onclick=async()=>{
    let a=new Uint8Array(await r.arrayBuffer())
    if(a[0]!==255||a[1]!==216||a.at(-1)!==217)throw Error()
    data.push(a);i++;retry=false
-  }catch{retry=true;await refreshBook();$('#status').textContent=t[11];await new Promise(r=>setTimeout(r,2500))}
+  }catch{retry=true;await refreshBook();$('#status').textContent=t[12];await new Promise(r=>setTimeout(r,2500))}
  }
  if(run!==serial)return
  const a=document.createElement('a');a.href=URL.createObjectURL(documentPDF(rows,data));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)

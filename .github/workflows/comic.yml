@@ -42,7 +42,7 @@ jobs:
           path: docs
       - if: github.event_name == 'release'
         run: |
-          for chapter in 01 02 03 04 05; do
+          for chapter in 01 02 03 04 05 06; do
             "./$chapter/publish.sh"
           done
       - if: github.event_name == 'release'

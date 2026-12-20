@@ -1,17 +1,18 @@
 const fs=require('fs'), sharp=require('sharp'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
 const {items,pages}=require('./items.cjs'),tr=require('./translations.json'),crypto=require('crypto')
-if(pages.length!==334||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
+if(pages.length!==391||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
 for(const [f,w] of Object.entries({s:'Medium',b:'Heavy',h:'HeavyItalic',i:'MediumItalic',r:'Medium'}))
  GlobalFonts.registerFromPath('/usr/share/fonts/opentype/fira/FiraSansCondensed-'+w+'.otf','Letter'+f)
 const light='#fff9e6',gold='#ffda87',ink='#17232b',jade='#104e55'
 function pc(l){
  const [left,top,width,h]=l.b,n=l.name
- const heavy=!n.includes(' · ')||l.z>=47||l.id>=376
+ const heavy=!n.includes(' · ')||l.z>=47||(l.chapter!==6&&l.id>=376)
  let col=n.includes('мысль')||n==='Финал'?jade:ink
  if(/^(Название|Представление|Время|Ступень|Слева|Справа|Имя|Сведения)/.test(n))col=light
  if(/^(Глава|Персонаж|Знамя|Поединок|Участник|Техника)/.test(n)||l.id===380)col=gold
  if(n==='Вывеска'||n.startsWith('Объявление'))col=n==='Объявление 0'?'#973825':'#442016'
  if(n==='Удар'||n==='Усиление')col=l.id===366?jade:'#a13719'
+ if(l.chapter===6&&n.startsWith('Надпись')&&l.card)col=light
  const w=({'Название':750,'Глава':720,'Вывеска':490,'Время':398,'Слева':326,'Справа':326,'Сведения':610,'Представление':395,'Знамя':54,'Финал':650,'Ступень':550,'Персонаж':520,'Техника':570,'Удар':700})[n]||
  (/^(Участник|Ступень |Имя)/.test(n)?348:n.startsWith('Восприятие')?112:width+26)
  return {...l,x:left+width/2,y:top+h/2,w,col,f:heavy?'b':'s'}

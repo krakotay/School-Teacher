@@ -1,6 +1,6 @@
 const fs=require('fs'),pc=require('../03/src/pc.cjs')()
 ;(async()=>{
-for(const ch of ['03','04','05']){
+for(const ch of process.argv.length>2?process.argv.slice(2):['03','04','05','06']){
  const dest='reader/work/'+ch
  fs.mkdirSync(dest,{recursive:true})
  for(const f of fs.readdirSync(ch+'/pages').filter(x=>x.endsWith('.pcraft')).sort()){
