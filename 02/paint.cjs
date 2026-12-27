@@ -1,12 +1,12 @@
 const fs=require('fs'), {createCanvas,loadImage,GlobalFonts,Path2D}=require('@napi-rs/canvas'), sharp=require('sharp'), words=require('./words.json')
-for(let [f,n] of Object.entries({s:'Condensed-Medium',b:'Condensed-Heavy',i:'-MediumItalic',h:'-HeavyItalic',r:'-Medium'}))GlobalFonts.registerFromPath('/usr/share/fonts/opentype/fira/FiraSans'+n+'.otf','Type'+f)
+for(let [f,n] of Object.entries({s:'Condensed-Medium',b:'Condensed-Heavy',i:'-MediumItalic',h:'-HeavyItalic',r:'-Medium'}))GlobalFonts.registerFromPath((process.env.FIRA_DIR||'/usr/share/fonts/opentype/fira')+'/FiraSans'+n+'.otf','Type'+f)
 const ink='#152027',jade='#104e55',gold='#ecaa43', W=800
 let c,ctx,imgs={},used=new Set()
 function init(h){c=createCanvas(W,h);ctx=c.getContext('2d');ctx.lineJoin='round';ctx.lineCap='round';ctx.imageSmoothingQuality='high';ctx.fillStyle='white';ctx.fillRect(0,0,W,h)}
 function rect(x,y,w,h,fill,stroke=null,r=0,d=3){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=d;ctx.stroke()}}
 function path(s,fill,stroke=null,d=3){const p=new Path2D(s);if(fill){ctx.fillStyle=fill;ctx.fill(p)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=d;ctx.stroke(p)}}
 function font(f,z){ctx.font=z+'px Type'+f;ctx.textAlign='center';ctx.textBaseline='middle'}
-function label(t,x,y,f,z,col,w=760,stroke=null,d=8){if(process.env.READER)return require("../reader/capture.cjs").label(ctx,t,x,y,f,z,col,w,stroke,d);font(f,z);ctx.fillStyle=col;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=d;ctx.strokeText(t,x,y,w)}ctx.fillText(t,x,y,w)}
+function label(t,x,y,f,z,col,w=760,stroke=null,d=8,role){if(process.env.READER)return require("../reader/capture.cjs").label(ctx,t,x,y,f,z,col,w,stroke,d,role);font(f,z);ctx.fillStyle=col;if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=d;ctx.strokeText(t,x,y,w)}ctx.fillText(t,x,y,w)}
 function wrap(t,max){let a=[],l='';for(let w of t.split(' ')){if(ctx.measureText(l+' '+w).width>max&&l){a.push(l);l=''}l+=(l?' ':'')+w}a.push(l);if(a.length>1&&a.at(-1).length<7){let b=a.at(-2).split(' ');if(b.length>=3){a[a.length-1]=b.pop()+' '+a.at(-1);a[a.length-2]=b.join(' ')}}return a}
 const tw=fs.readFileSync('two.txt','utf8').trim().split(/^Кадр \d+\. */m), meta=[],printed=[]
 let cuts={},faces={},angles={},sheet={},mods={}
@@ -62,7 +62,7 @@ function bubble(s,pos,y,mode,tip,len=0){
   rect(x-w/2,y,w,h,'#e2f5f2',null,20)
   let a=mode=='up'?-1:1;for(let i=0;i<2;i++)circ(x-a*(10+i*13),u+a*(h/2+14+i*18),i?5:9,'#73aba9')
  }else{rect(x-w/2+6,y+6,w,h,gold);rect(x-w/2,y,w,h,'#fffaef',ink)}
- lines.forEach((v,j)=>label(v,x,u+(j-(lines.length-1)/2)*lh+1,f,z,kind=='mind'?jade:ink,w-47))
+ lines.forEach((v,j)=>label(v,x,u+(j-(lines.length-1)/2)*lh+1,f,z,kind=='mind'?jade:ink,w-47,null,8,r))
  printed.push([r,t])
 }
 function aside(y,i,pair,which,draw){

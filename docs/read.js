@@ -39,7 +39,7 @@ function pump(){
   function finish(ok){
    if(!f.busy)return
    clearTimeout(timer);img.onerror=img.onload=null;active--;f.busy=false
-   if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none'}
+   if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none';if(f.isConnected&&f.n===+slider.value)window.focusPanel?.(f,ch,l)}
    else if(f.isConnected){
     if(f.tries===0||f.tries%4===0)refreshBook()
     if(f.tries>0)f.innerHTML='<button>↻ '+t[11]+'</button>'
@@ -54,6 +54,7 @@ function pump(){
 function pos(){
  const i=Math.max(0,Array.from(main.children).findLastIndex(f=>f.getBoundingClientRect().top<=innerHeight*.4))
  slider.value=i+1;$('article span').textContent=(i+1)+' / '+slider.max
+ window.focusPanel?.(main.children[i],ch,l)
  localStorage['p'+ch]=i
  return i
 }

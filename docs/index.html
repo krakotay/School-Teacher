@@ -2,8 +2,33 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#192c30;color:#243536;font:15px system-ui;--red:#ad402a}button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;font-weight:600}button:hover,select:hover{color:var(--red)}header,aside{position:fixed;z-index:5;background:#faf7ef}header{top:0;width:100%;height:70px;display:flex;align-items:center;padding:0 26px;gap:18px;border-bottom:1px solid #ded8cc}strong{font:bold 25px Georgia;flex:1}b{display:grid;place-items:center;background:var(--red);border-radius:5px;color:white;font:26px serif;width:37px;height:39px;box-shadow:inset 0 0 0 2px #ad402a,inset 0 0 0 3px #f7e2c3}#pdf,footer button{border-radius:7px;padding:10px 17px;background:#a93e27;color:white}aside{top:70px;width:296px;bottom:0;overflow:auto;padding:26px 15px}h2{font-size:12px;text-transform:uppercase;letter-spacing:2px;margin:0 12px 18px;color:#826f5d}nav button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border-radius:10px;margin:3px 0}nav img{width:60px;border-radius:7px}small{display:block;font-size:12px;margin-bottom:4px;color:#867565;font-weight:500}nav .on{background:#f1e2d2;color:#9e351e}section{margin-left:296px;padding-top:92px;min-height:100vh;background:radial-gradient(ellipse at top,#365354,transparent 75%) fixed}main,footer{max-width:560px;margin:auto;background:white}figure{position:relative;margin:0;background:center/cover no-repeat #efece4}figure img{width:100%;display:block}figure button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:12px;border-radius:8px}footer{text-align:center;padding:28px 0 85px}article{position:fixed;bottom:0;left:0;width:296px;z-index:6;background:#faf7ef;padding:14px 25px;border-top:1px solid #ddd4c7;display:flex;align-items:center;gap:10px;font-size:13px}aside{padding-bottom:70px}input{width:135px;accent-color:#ad402a}#menu{display:none}#status{position:fixed;bottom:58px;right:12px;background:#142728;color:white;border-radius:6px;padding:10px}#status:empty{display:none}
 @media(max-width:920px){#menu{display:block;font-size:20px}aside{display:none;top:56px;padding-bottom:72px;box-shadow:10px 0 40px #0004}aside.open{display:block}section{margin:0;padding-top:56px}header{height:56px;padding:0 9px;gap:6px}b{display:none}strong{font-size:clamp(14px,4vw,22px)}select,#pdf{font-size:13px;max-width:92px}#pdf{padding:8px}article{width:100%;height:44px;justify-content:center}input{width:60vw}}
+#sound{flex:none;width:40px;height:40px;padding:8px;border-radius:50%;background:#eee7d9;color:#17464a}
+#sound:hover,#sound[data-state=waiting]{background:#f1e2d2;color:#9e351e}
+#sound svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sound path{display:none}
+#sound .speaker,#sound[data-state=muted] .off,#sound[data-state=on] .waves,#sound[data-state=waiting] .play{display:block}
+@media(max-width:480px){header{gap:3px;padding:0 4px}#sound{width:36px;height:36px;padding:7px}strong{line-height:1.05}#lang{width:78px}#pdf{white-space:nowrap}}
+figure{overflow:hidden}
+.effects{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.effects i{position:absolute;opacity:0}
+.leaf{width:2.8%;aspect-ratio:1.9;background:linear-gradient(160deg,#ffec91 48%,#e59a36 51%);border-radius:100% 0;box-shadow:0 1px 2px #69331255}
+.leaf:nth-child(even){width:1.8%;background:linear-gradient(160deg,#c9df8c 48%,#87a947 51%)}
+.accent{width:4.6%;aspect-ratio:.62;background:#a93e27;clip-path:polygon(8% 28%,62% 0,74% 13%,8% 32%,0 46%,100% 41%,100% 56%,0 52%,8% 67%,74% 87%,62% 100%,8% 72%)}
+.accent.soft{background:#277471;width:3.7%}
+.accent.loud{background:#d75722}
+.effects{--light:#ffbd43}
+.steel,.wind{--light:#52dcff}
+.glow{width:32%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(white, var(--light) 15%,transparent 68%);mix-blend-mode:screen}
+.spark{width:10%;aspect-ratio:13;transform-origin:left center;background:linear-gradient(white 40%,var(--light) 80%);clip-path:polygon(0 50%,75% 0,100% 49%,75% 100%)}
 </style>
-<header><button id="menu" aria-label="☰">☰</button><b>师</b><strong></strong><select id="lang" aria-label="Language"><option>Русский</option><option>English</option><option>简体中文</option></select><button id="pdf">↓ PDF</button></header>
+<header><button id="menu" aria-label="☰">☰</button><b>师</b><strong></strong><button id="sound" data-state="waiting" aria-label="Включить звук">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path class="speaker" d="M3 9h4l5-4v14l-5-4H3z"/>
+<path class="waves" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
+<path class="off" d="m16 10 5 5m0-5-5 5"/>
+<path class="play" d="M16 8l6 4-6 4z" fill="currentColor" stroke="none"/>
+</svg></button>
+<select id="lang" aria-label="Language"><option>Русский</option><option>English</option><option>简体中文</option></select><button id="pdf">↓ PDF</button></header>
 <aside><h2></h2><nav></nav></aside><section><main></main><footer></footer></section>
 <article><input type="range" min="1" value="1" aria-label="Page"><span></span></article><div id="status" role="status"></div>
-<script src="book.js"></script><script src="read.js"></script></html>
+<script src="book.js"></script><script src="scenes.js"></script><script src="motion.js"></script><script src="read.js"></script></html>

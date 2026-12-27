@@ -1,0 +1,55 @@
+// Coordinates use the 800px page, independent of the selected translation.
+const pitch={
+ T:.83,S:.69,G:1.22,A:.98,V:.69,M:.83,
+ 'Учитель':.83,'Мать Хулиганки':.98,'Хулиганка':1.22,'Слабачка':1.36,
+ 'Внучка Удана':.92,'Женский голос':.92,'Классрук':.76,'Староста':1.06,
+ 'Распорядитель':.66,'Зритель':.84,'Другой зритель':1.08,'Ученик':1.12
+}
+
+// Contact points for the bursts of light, including panels without lettering.
+const action={
+ '01/016':['steel',303,230],
+ '03/029':['aura',410,378],'03/038':['aura',400,410],
+ '04/042':['aura',310,390],'04/046':['wind',400,310],
+ '04/047':['aura',400,330],'04/048':['hit',395,380],
+ '05/013':['hit',300,583],'05/014':['wind',420,290],
+ '05/016':['wind',430,420],'05/017':['hit',373,580],
+ '05/020':['hit',392,400],'05/023':['wind',440,390],
+ '05/024':['hit',400,280],'05/026':['hit',400,215],
+ '05/028':['wind',420,280],'05/030':['hit',436,195],
+ '05/031':['hit',380,480],'05/034':['aura',270,650],
+ '05/037':['hit',510,415],'05/043':['hit',390,410],
+ '05/052':['aura',350,400],'05/055':['wind',337,455],
+ '05/056':['hit',360,515],'05/057':['aura',205,300],'05/058':['hit',330,414],
+ '06/004':['wind',470,337],'06/005':['steel',400,430],
+ '06/011':['aura',425,280],'06/025':['wind',400,415],
+ '06/026':['hit',400,430],'06/032':['wind',320,350],'06/048':['aura',257,224]
+}
+
+function dialogue(layer){
+ const {name='',role,t,x,y,end,w,b}=layer
+ const [speaker,kind]=name.split(' · ')
+ if(!role&&!/^(речь|за кадром|мысль|шёпот)/.test(kind))return
+ if(role==='N'||speaker==='Автор')return
+ const quiet=role==='M'||/^(мысль|шёпот)/.test(kind)
+ const cx=b?b[0]+b[2]/2:x,cy=b?b[1]+b[3]/2:(y+end)/2
+ // Leave space for the balloon outline, its tail and translated text.
+ const side=cx>400?-1:1
+ const edge=Math.round(cx+side*(b?b[2]/2+75:w/2+32))
+ return {
+  x:Math.max(44,Math.min(756,edge)),y:Math.round(cy),side,
+  pitch:pitch[role||speaker]||1,beats:Math.min(9,2+Math.floor(t.length/10)),
+  tone:quiet?'soft':t.includes('?')?'ask':t.includes('!')?'loud':'say'
+ }
+}
+
+module.exports=function scenes(pages){
+ const chapters=[]
+ for(const {ch,k,layers} of pages){
+  const chapter=chapters[ch-1]??=[]
+  const lines=layers.map(dialogue).filter(Boolean).sort((a,b)=>a.y-b.y)
+  if(ch==='01'&&k==='060')lines.unshift({pitch:pitch.T,beats:6,tone:'loud'})
+  chapter.push({action:action[ch+'/'+k],lines})
+ }
+ return chapters
+}

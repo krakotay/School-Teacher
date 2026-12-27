@@ -2,7 +2,7 @@ const fs=require('fs'), sharp=require('sharp'),{createCanvas,loadImage,GlobalFon
 const {items,pages}=require('./items.cjs'),tr=require('./translations.json'),crypto=require('crypto')
 if(pages.length!==391||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
 for(const [f,w] of Object.entries({s:'Medium',b:'Heavy',h:'HeavyItalic',i:'MediumItalic',r:'Medium'}))
- GlobalFonts.registerFromPath('/usr/share/fonts/opentype/fira/FiraSansCondensed-'+w+'.otf','Letter'+f)
+ GlobalFonts.registerFromPath((process.env.FIRA_DIR||'/usr/share/fonts/opentype/fira')+'/FiraSansCondensed-'+w+'.otf','Letter'+f)
 const light='#fff9e6',gold='#ffda87',ink='#17232b',jade='#104e55'
 function pc(l){
  const [left,top,width,h]=l.b,n=l.name
@@ -91,5 +91,6 @@ async function page({dir,ch,k,layers}){
  }
  const used=new Set(book.flat().flatMap(r=>r.slice(1)))
  fs.writeFileSync(site+'/book.js','const book='+JSON.stringify(book)+';\n')
+ fs.writeFileSync(site+'/scenes.js','window.readerScenes='+JSON.stringify(require('./scenes.cjs')(pages))+';\n')
  console.log(book.map(x=>x.length),used.size)
 })()
