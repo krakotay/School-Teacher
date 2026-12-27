@@ -45,7 +45,7 @@ const action={
 }
 
 function dialogue(layer,ch,k){
- const {name='',role,t,x,y,end,w,b}=layer
+ const {name='',role,t,x,y,end,w,b,z}=layer
  const [speaker,kind]=name.split(' · ')
  if(!role&&!/^(речь|за кадром|мысль|шёпот)/.test(kind))return
  if(role==='N'||speaker==='Автор')return
@@ -55,6 +55,7 @@ function dialogue(layer,ch,k){
  const side=cx>400?-1:1
  const edge=Math.round(cx+side*(b?b[2]/2+75:w/2+32))
  return {
+  cx:Math.round(cx),height:Math.ceil(b?b[3]:end-y+z),
   x:Math.max(44,Math.min(756,edge)),y:Math.round(cy),side,
   voice:ch==='02'&&k==='061'?'rebel':roles[role||speaker],
   tone:quiet?'soft':t.includes('?')?'ask':t.includes('!')?'loud':'say'
@@ -66,8 +67,7 @@ module.exports=function scenes(pages){
  for(const {ch,k,layers} of pages){
   const chapter=chapters[ch-1]??=[]
   const lines=layers.map(l=>dialogue(l,ch,k)).filter(Boolean).sort((a,b)=>a.y-b.y)
-  if(ch==='01'&&k==='060')lines.unshift({voice:'master',tone:'loud'})
-  let delay=.06
+  if(ch==='01'&&k==='060')lines.unshift({voice:'master',tone:'loud',cx:400,y:105,height:186})
   for(const line of lines){
    const {voice,tone}=line
    const options=takes[voice]?.[tone]
@@ -76,8 +76,7 @@ module.exports=function scenes(pages){
    const index=counters[key]??0
    counters[key]=index+1
    const [offset,duration]=clips[voice][options[index%options.length]]
-   Object.assign(line,{offset,duration,delay:+delay.toFixed(3)})
-   delay+=duration+.12
+   Object.assign(line,{offset,duration})
   }
   chapter.push({action:action[ch+'/'+k],lines})
  }

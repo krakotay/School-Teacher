@@ -94,6 +94,7 @@ function openChapter(index,page=0,ratio=0){
 history.scrollRestoration='manual'
 openChapter(ch,Number(params.get('page'))-1>=0?Number(params.get('page'))-1:Number(localStorage['p'+ch]||0))
 addEventListener('scroll',pos,{passive:true})
+addEventListener('resize',pos)
 slider.oninput=()=>jump(slider.value-1)
 lang.onchange=()=>{let i=pos(),f=main.children[i];l=lang.selectedIndex;openChapter(ch,i,(scrollY+main.offsetTop-f.offsetTop)/f.offsetHeight)}
 $('#menu').onclick=()=>panel.classList.toggle('open')

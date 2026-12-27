@@ -56,6 +56,13 @@
   playing.clear()
  }
 
+ // Silent accents may have run while the browser was waiting for a gesture.
+ function resumeDialogue() {
+  if (!current || muted) return
+  if (turn && !turn.source) cancelTurn()
+  current.done = new Set(current.spoken)
+ }
+
  function sync() {
   updateButton()
   if (running()) {
@@ -74,7 +81,10 @@
    const Audio = window.AudioContext || window.webkitAudioContext
    if (!Audio) { button.hidden = musicButton.hidden = true; return }
    try { context = new Audio() } catch { return }
-   context.onstatechange = sync
+   context.onstatechange = () => {
+    if (running()) resumeDialogue()
+    sync()
+   }
   }
   if (!running()) context.resume().catch(() => {})
   sync()
@@ -90,31 +100,99 @@
   playing.add(source)
   source.onended = () => playing.delete(source)
   source.start(context.currentTime + delay, offset, length)
+  return source
+ }
+
+ // Text is baked into the artwork. Map its bounds into the unobscured viewport.
+ const header = document.querySelector('header')
+ const progress = document.querySelector('article')
+ const chapters = document.querySelector('aside')
+ function visible(figure, line) {
+  if (document.hidden || !figure.isConnected || (chapters.matches('.open') && chapters.offsetWidth)) return false
+  const box = figure.getBoundingClientRect()
+  const view = window.visualViewport
+  const left = view?.offsetLeft || 0, top = view?.offsetTop || 0
+  const right = left + (view?.width || innerWidth)
+  const bottom = top + (view?.height || innerHeight)
+  const scale = box.width / 800
+  const x = box.left + (line.cx ?? 400) * scale
+  if (!scale || x < left || x > right) return false
+  const bar = progress.getBoundingClientRect()
+  const start = Math.max(top, header.getBoundingClientRect().bottom)
+  const end = x >= bar.left && x <= bar.right ? Math.min(bottom, bar.top) : bottom
+  const y = box.top + line.y * scale
+  // For exceptionally large text at high zoom, require the centre to be in view.
+  const half = Math.min((line.height || 40) * scale / 2, (end - start) * .45)
+  return end > start && y - half >= start && y + half <= end
+ }
+
+ function accent(panel, line) {
+  if (reduced.matches || !line.x || !panel.mark) return
+  const el = panel.mark('accent ' + line.tone, line.x, line.y)
+  el.style.translate = line.side < 0 ? '-100% -50%' : '0 -50%'
+  el.style.transform = 'scaleX(' + line.side + ')'
+  const pulses = Math.ceil(line.duration * 3)
+  el.animate([{opacity:0,scale:.5},{opacity:1,scale:1},{opacity:0,scale:.8}],
+   {duration:line.duration * 1000 / pulses, iterations:pulses})
+  return el
+ }
+
+ let turn
+ function cancelTurn() {
+  clearTimeout(turn?.timer)
+  turn?.source?.stop()
+  turn?.accent?.remove()
+  turn = null
+ }
+
+ // Only one bubble can be waiting for audio or speaking. Recheck visibility
+ // after the dwell time, after decoding and before advancing to another line.
+ function dialogue() {
+  if (!current?.ready) return
+  const panel = current
+  if (turn) {
+   if (visible(panel.figure, turn.line)) return
+   cancelTurn()
+  }
+  const line = panel.scene.lines.find(l => !panel.done.has(l) && visible(panel.figure, l))
+  if (!line) return
+  const next = {line}
+  turn = next
+  next.timer = setTimeout(async () => {
+   if (turn !== next) return
+   if (!visible(panel.figure, line)) return dialogue()
+   const data = !muted && running() ? await buffer('voices/' + line.voice) : null
+   if (turn !== next) return
+   if (!visible(panel.figure, line)) return dialogue()
+   panel.done.add(line)
+   if (data && !muted && running()) {
+    next.source = play(data, line.offset, line.duration, line.tone === 'soft' ? .38 : .65)
+    panel.spoken.add(line)
+   }
+   next.accent = accent(panel, line)
+   next.timer = setTimeout(() => {
+    if (turn !== next) return
+    turn = null
+    dialogue()
+   }, line.duration * 1000)
+  }, 120)
  }
 
  async function playScene() {
-  if (muted || !running() || !current?.ready || current.played) return
+  if (!current?.ready) return
+  dialogue()
   const panel = current
   const {figure, scene} = panel
+  if (!scene.action || muted || !running() || panel.played) return
   panel.played = true
-  const voices = scene.lines.filter(line => line.voice)
-  const [effects, ...clips] = await Promise.all([
-   scene.action && buffer('effects'),
-   ...voices.map(line => buffer('voices/' + line.voice))
-  ])
-  // A slow download must never start dialogue from a panel we've scrolled past.
-  if (current !== panel || muted || !running()) return
-  if (scene.action) {
-   const [type] = scene.action
-   if (type === 'steel') play(effects, 1.05, 1.35, .38)
-   else if (type === 'hit') {
-    play(effects, 2.5, .9, .18, 0, 1.55)
-    play(effects, figure.n % 2 ? .05 : .55, .45, .6, .08, .78)
-   } else play(effects, 2.5, .9, .38, 0, type === 'wind' ? 1.1 : .53)
-  }
-  voices.forEach(({offset, duration, tone, delay}, i) => {
-   play(clips[i], offset, duration, tone === 'soft' ? .38 : .65, delay)
-  })
+  const effects = await buffer('effects')
+  if (current !== panel || muted || !running() || !effects) return
+  const [type] = scene.action
+  if (type === 'steel') play(effects, 1.05, 1.35, .38)
+  else if (type === 'hit') {
+   play(effects, 2.5, .9, .18, 0, 1.55)
+   play(effects, figure.n % 2 ? .05 : .55, .45, .6, .08, .78)
+  } else play(effects, 2.5, .9, .38, 0, type === 'wind' ? 1.1 : .53)
  }
 
  // The first cover has clear sky around the rider. Separate the dark silhouette
@@ -149,7 +227,8 @@
  }
 
  // The overlay uses page coordinates. It never participates in scroll layout.
- function animate({figure, scene, chapter}) {
+ function animate(panel) {
+  const {figure, scene, chapter} = panel
   const img = figure.querySelector('img')
   const height = img.naturalHeight
   const overlay = document.createElement('div')
@@ -197,25 +276,19 @@
   } else {
    img.animate([{opacity:.82}, {opacity:1}], 310)
   }
-  scene.lines.forEach(line => {
-   if (!line.x || !line.duration) return
-   const pulses = Math.ceil(line.duration * 3)
-   const accent = mark('accent ' + line.tone, line.x, line.y)
-   accent.style.translate = line.side < 0 ? '-100% -50%' : '0 -50%'
-   accent.style.transform = 'scaleX(' + line.side + ')'
-   accent.animate([{opacity:0,scale:.5},{opacity:1,scale:1},{opacity:0,scale:.8}],
-    {duration:line.duration * 1000 / pulses, iterations:pulses, delay:line.delay * 1000})
-  })
+  panel.mark = mark
  }
 
  function focus(figure, chapter, language) {
   if (locale !== language) { locale = language; updateButton() }
   if (current?.figure !== figure) {
    clearTimeout(timer)
+   cancelTurn()
    stopCues()
    current?.figure.querySelector('.effects')?.remove()
-   current = {figure, chapter, scene:window.readerScenes?.[chapter]?.[figure.n - 1] || {lines:[]}}
+   current = {figure, chapter, done:new Set(), spoken:new Set(), scene:window.readerScenes?.[chapter]?.[figure.n - 1] || {lines:[]}}
   }
+  if (current.ready) return dialogue()
   if (!figure.done || current.pending || document.hidden) return
   current.pending = true
   timer = setTimeout(() => {
@@ -230,7 +303,12 @@
   muted = !muted && running()
   localStorage.schoolMuted = muted ? '1' : '0'
   if (muted) stopCues()
-  else if (current) current = {...current, played:false}
+  else if (current) {
+   cancelTurn()
+   current.played = false
+   current.spoken.clear()
+   resumeDialogue()
+  }
   enable()
  }
  musicButton.onclick = () => {
@@ -248,7 +326,7 @@
   }, {passive:true})
  }
  document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopCues()
+  if (document.hidden) { cancelTurn(); stopCues() }
   enable()
   if (!document.hidden && current && !current.ready) {
    current.pending = false
@@ -256,6 +334,9 @@
    focus(current.figure, current.chapter, locale)
   }
  })
+ window.visualViewport?.addEventListener('resize', dialogue)
+ window.visualViewport?.addEventListener('scroll', dialogue)
+ new MutationObserver(dialogue).observe(chapters, {attributes:true, attributeFilter:['class']})
  addEventListener('online', enable)
  window.focusPanel = focus
  enable()

@@ -15,6 +15,7 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM,args:["--autoplay-policy=no-user-gesture-required"]})
  let p=await b.newPage()
+ p.setDefaultTimeout(6000)
  const errors=[]
  p.on('pageerror',error=>errors.push(error.message))
  await p.addInitScript(()=>{
@@ -61,14 +62,71 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.evaluate(()=>jump(15))
  await p.waitForSelector('.spark.steel',{state:'attached'})
  await p.waitForFunction(()=>clips.includes(1.05))
+ // On a short screen the second bubble is below the fold. Wait longer
+ // than the first take and ensure that neither audio nor accent runs ahead.
+ await p.setViewportSize({width:360,height:420})
+ await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
+ await p.waitForSelector('figure:nth-child(4) .accent',{state:'attached',timeout:5000})
+ await p.waitForTimeout(2100)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ assert.equal(await p.locator('.accent').count(),1)
+ // The lower line is covered by the progress bar until the last scroll.
+ await p.evaluate(()=>scrollBy(0,75))
+ await p.waitForTimeout(350)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ await p.evaluate(()=>scrollBy(0,50))
+ await p.waitForFunction(()=>clips.length===2)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05,1.766])
+ await p.evaluate(()=>scrollBy(0,3))
+ await p.waitForTimeout(400)
+ assert.equal(await p.evaluate(()=>clips.length),2)
+ // Jump into the middle of a panel. The top line is behind the header.
+ await p.setViewportSize({width:1200,height:550})
+ await p.evaluate(()=>{clips.length=0;openChapter(2,7,.48)})
+ await p.waitForFunction(()=>clips.length===1)
+ assert.equal(await p.evaluate(()=>clips[0]),await p.evaluate(()=>readerScenes[2][7].lines[1].offset))
+ // Both lines fit. Scroll back up before the second line's turn.
+ await p.setViewportSize({width:1200,height:840})
+ await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
+ await p.waitForFunction(()=>clips.length===1)
+ await p.evaluate(()=>scrollBy(0,-130))
+ await p.waitForTimeout(2100)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ await p.evaluate(()=>scrollBy(0,130))
+ await p.waitForFunction(()=>clips.length===2)
+ // With both bubbles visible, the second voice starts only after the first ends.
+ await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
+ await p.waitForFunction(()=>clips.length===1)
+ await p.waitForTimeout(600)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ await p.waitForFunction(()=>clips.length===2)
+ assert.deepEqual(await p.evaluate(()=>clips),[.05,1.766])
+ // Delay the first voice download, skip the panel and let it finish offscreen.
+ await p.evaluate(()=>{
+  const original=window.fetch
+  window.fetch=async (...args)=>{
+   if(args[0]==='voices/rebel.mp3')await new Promise(resolve=>window.releaseVoice=resolve)
+   return original(...args)
+  }
+  clips.length=0
+  openChapter(1,18)
+ })
+ await p.waitForFunction(()=>!!window.releaseVoice)
+ await p.evaluate(()=>{jump(0);releaseVoice()})
+ await p.waitForSelector('.leaf',{state:'attached'})
+ await p.waitForTimeout(500)
+ assert.deepEqual(await p.evaluate(()=>clips),[])
+ console.log('Bubble visibility, progress bar, delayed loads, scroll and dialogue order passed')
+ await p.evaluate(()=>{clips.length=0})
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.evaluate(()=>openChapter(4,12))
- await p.waitForFunction(()=>clips.includes(2.5) && clips.filter(n=>n===.05).length===2)
+ await p.waitForFunction(()=>clips.includes(2.5) && clips.includes(.05))
  assert.equal(await p.locator('.effects').count(),0)
  await p.evaluate(()=>openChapter(1,60))
  assert.equal(await p.evaluate(()=>readerScenes[1][60].lines[0].voice),'rebel')
  assert.equal(await p.evaluate(()=>new Set(readerScenes.flat().flatMap(p=>p.lines.map(l=>l.voice))).size),13)
- assert.equal(await p.evaluate(()=>readerScenes.flat().every(p=>p.lines.every((l,i)=>l.duration>0 && (!i||l.delay>p.lines[i-1].delay+p.lines[i-1].duration)))),true)
+ assert.equal(await p.evaluate(()=>readerScenes.every((chapter,c)=>chapter.every((p,i)=>p.lines.every(l=>
+  l.duration>0 && l.height>0 && l.y-l.height/2>=0 && l.y+l.height/2<=book[c][i][0])))),true)
  assert.deepEqual(errors,[])
  console.log('Autoplay, saved mute, dialogue, sword, punch and reduced motion passed')
  }finally{await b?.close();server.close()}
