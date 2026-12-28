@@ -95,7 +95,7 @@
 
  function prepare(f, printed, scene, lang) {
   if (!enabled || f.letters || f.read || !scene?.reveal) return
-  const {art,paper,groups} = scene.reveal
+  const {paper,groups} = scene.reveal
   const canvas = document.createElement('canvas')
   canvas.className = 'lettering'
   canvas.width = 800
@@ -112,19 +112,17 @@
   f.classList.add('revealing')
   f.append(canvas)
   view.timeout = setTimeout(()=>finish(f), 2500)
-  const base = load(art)
-  view.ready = Promise.all([base, paper===art ? base : load(paper)]).then(([artwork,blank])=>{
+  view.ready = load(paper).then(blank=>{
    if (f.letters !== view) return
-   if (!f.isConnected || artwork.height!==canvas.height || blank.height!==canvas.height) return finish(f)
+   if (!f.isConnected || blank.height!==canvas.height) return finish(f)
    clearTimeout(view.timeout)
-   view.artwork = artwork
    view.blank = blank
    ctx.drawImage(printed,0,0)
    ctx.globalCompositeOperation = 'difference'
    ctx.drawImage(blank,0,0)
    ctx.globalCompositeOperation = 'source-over'
    for (const item of items) {
-    const clicks=f.key==='4.10'?3:f.key==='4.69'?1:0
+    const clicks=['4.10','7.49'].includes(f.key)?3:f.key==='4.69'?1:0
     item.cuts = item.rows.map(row=>stops(ctx,row,lang,clicks))
     item.count = item.cuts.reduce((n,row)=>n+row.length,0)
    }
@@ -138,11 +136,11 @@
  }
  function paint(f) {
   const v=f.letters
-  if (!v?.artwork) return
+  if (!v?.blank) return
   cancelAnimationFrame(v.frame)
   const {ctx,items,blank,printed}=v
   const now=performance.now()
-  ctx.drawImage(v.artwork,0,0)
+  ctx.drawImage(blank,0,0)
   let moving=false
   for (const item of items) {
    if (item.start==null) continue
@@ -151,12 +149,7 @@
    const elapsed=item.factor ? (now-item.start)/item.factor-item.delay : Infinity
    if (!item.done) moving=true
    if (elapsed<0) continue
-   if (item.cloud) {
-    ctx.globalAlpha=Math.min(1,elapsed/115)
-    copy(ctx,blank,item.cloud)
-    ctx.globalAlpha=1
-   }
-   let progress=item.factor===0?1:Math.min(1,Math.max(0,(elapsed-(item.cloud?80:0))/item.duration))
+   let progress=item.factor===0?1:Math.min(1,elapsed/item.duration)
    if (item.counting && progress<1) {
     // Three beats for the three repetitions, with a rest between numbers.
     const beat=progress*3
@@ -198,7 +191,7 @@
   // A thought lingers. Battle calls are read as one burst before the strike.
   const key=f.key
   const call=['5.36','5.54','5.12','4.56'].includes(key)
-  group.counting=key==='2.50' && group.voice===0
+  group.counting=['2.50','7.53'].includes(key) && group.voice===0
   const duration=group.counting?line.duration*920:call?220:Math.min(line.tone==='soft'?2350:1950,line.duration*760)
   start(f,group,delay,duration)
  }

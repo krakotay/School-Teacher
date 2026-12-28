@@ -1,6 +1,5 @@
 // Derive masks from the actual typeset pixels. This also handles perspective,
 // revised Russian layouts and vertical Chinese without shipping browser fonts.
-const fs=require('node:fs')
 const sharp=require('sharp')
 const width=800
 
@@ -39,7 +38,7 @@ function cues(page,scene){
   const key=page.ch+'/'+page.k
   let kind=voice>=0?'speech':l.role==='N'||l.name?.startsWith('Автор')?'story':'label'
   if(shout||l.name==='Удар'||l.name==='Усиление'||key==='01/016')kind='impact'
-  if(key==='02/058'||l.name==='Счёты')kind='story'
+  if(key==='02/058'||key==='07/049'||l.name==='Счёты')kind='story'
   if(l.name==='Финал'||l.t.startsWith('КОНЕЦ'))kind='end'
   // Marks printed on the same book, paired stats and split exclamations
   // belong together. Keep the two speakers of an exchange independent.
@@ -56,12 +55,7 @@ function assign(groups,rects,field){
  for(const [x,y,r,b] of rects){
   const group=nearest(groups,(y+b)/2)
   const box=[Math.max(0,x-3),y,Math.min(width,r+3),b]
-  if(field==='cloud'){
-   if(group.cloud){
-    const c=group.cloud
-    group.cloud=[Math.min(c[0],box[0]),c[1],Math.max(c[2],box[2]),b]
-   }else group.cloud=box
-  }else group.rows[field].push(box)
+  group.rows[field].push(box)
  }
 }
 async function pixels(input,height){
@@ -70,29 +64,10 @@ async function pixels(input,height){
 module.exports=async function reveals(page,scene,translations,height,encode){
  const file=page.dir+'/'+page.k
  const blank=file+'.png'
- const bare=file+'-bare.png'
  const groups=cues(page,scene)
  for(const g of groups)g.rows=[[],[],[]]
  const empty=await pixels(blank,height)
  const [paper]=await encode(blank)
- let art=paper
- if(fs.existsSync(bare)){
-  const clouds=bands(await pixels(bare,height),empty,height)
-  if(clouds.length){
-   // The last balloon in 1.43 points straight at the previous outline.
-   // Split the shared strip at the underside of that outline.
-   if(page.ch==='01' && page.k==='043'){
-    const joined=clouds.find(c=>c[1]<1002 && c[3]>1002)
-    if(joined){
-     clouds.push([joined[0],1002,joined[2],joined[3]])
-     joined[3]=1002
-    }
-   }
-   const containers=groups.filter(g=>g.kind==='speech'||g.kind==='story'||page.ch==='06')
-   assign(containers,clouds,'cloud')
-   ;[art]=await encode(bare)
-  }
- }
  for(const [lang,input] of [file+'-ru.png',...translations].entries()){
   const rows=bands(empty,await pixels(input,height),height)
   assign(groups,rows,lang)
@@ -101,8 +76,8 @@ module.exports=async function reveals(page,scene,translations,height,encode){
  // Never silently coalesce two different speakers.
  for(const i of scene.lines.keys()){
   const cue=groups.find(g=>g.voice===i)
-  if(!cue || cue.rows.some(rows=>!rows.length) || (!cue.cloud && cue.kind!=='impact'))
+  if(!cue || cue.rows.some(rows=>!rows.length))
    throw Error('Missing speech mask '+page.ch+'/'+page.k+' line '+(i+1))
  }
- scene.reveal={paper,art,groups:groups.filter(g=>g.rows.some(rows=>rows.length))}
+ scene.reveal={paper,groups:groups.filter(g=>g.rows.some(rows=>rows.length))}
 }

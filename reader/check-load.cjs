@@ -132,7 +132,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await p.locator('.effects').count(),0)
  await p.evaluate(()=>openChapter(1,60))
  assert.equal(await p.evaluate(()=>readerScenes[1][60].lines[0].voice),'rebel')
- assert.equal(await p.evaluate(()=>new Set(readerScenes.flat().flatMap(p=>p.lines.map(l=>l.voice))).size),13)
+ assert.equal(await p.evaluate(()=>new Set(readerScenes.flat().flatMap(p=>p.lines.map(l=>l.voice))).size),14)
  assert.equal(await p.evaluate(()=>readerScenes.every((chapter,c)=>chapter.every((p,i)=>p.lines.every(l=>
   l.clips.length===3 && l.clips.every(([start,len])=>start>=0 && len>0) && l.height>0 && l.y-l.height/2>=0 && l.y+l.height/2<=book[c][i][0])))),true)
  await p.goto('http://127.0.0.1:'+server.address().port+'/?ch=1&lang=zh&page=1')
@@ -142,14 +142,14 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.3.1'].clips.zh)
  assert.equal(await p.locator('.lettering').count(),0)
  assert.equal(await p.evaluate(()=>readerScenes.flat().every(s=>s.lines.every((line,i)=>
-  s.reveal?.groups.some(g=>g.voice===i && g.rows.length===3 && g.rows.every(rows=>rows.length) && (g.cloud || g.kind==='impact'))))),true)
+  s.reveal?.groups.some(g=>g.voice===i && g.rows.length===3 && g.rows.every(rows=>rows.length))))),true)
  await p.emulateMedia({reducedMotion:'no-preference'})
  await p.waitForSelector('#motion[aria-pressed=true]')
  // On a short screen the impact is still below the fold. The text, flare
  // and effect must all wait for the fist to appear.
  await p.setViewportSize({width:360,height:320})
  await p.evaluate(()=>{clips.length=0;openChapter(4,12)})
- await p.waitForFunction(()=>!!main.children[12].letters?.artwork)
+ await p.waitForFunction(()=>!!main.children[12].letters?.blank)
  await p.waitForTimeout(450)
  assert.equal(await p.evaluate(()=>main.children[12].letters.items[0].start),null)
  assert.equal(await p.locator('.spark').count(),0)
@@ -171,7 +171,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await p.evaluate(()=>main.children[18].read && !main.children[18].letters),true)
  // Move a long line up while typing, then reverse before it finishes.
  await p.evaluate(()=>{openChapter(2,4);scrollBy(0,-215);pos()})
- await p.waitForFunction(()=>!!main.children[4].letters?.artwork)
+ await p.waitForFunction(()=>!!main.children[4].letters?.blank)
  const pace=await p.evaluate(()=>{
   const f=main.children[4], g=f.letters.items[0]
   const initial=g.factor
@@ -192,7 +192,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await p.locator('figure:nth-child(5) .lettering').count(),0)
  // Below the reading line, a tap can still finish the entire panel.
  await p.evaluate(()=>openChapter(0,3))
- await p.waitForFunction(()=>!!main.children[3].letters?.artwork)
+ await p.waitForFunction(()=>!!main.children[3].letters?.blank)
  assert.deepEqual(await p.evaluate(()=>main.children[3].letters.items.map(g=>g.factor)),[0,1])
  await p.locator('figure:nth-child(4)').click()
  assert.equal(await p.evaluate(()=>main.children[3].read && !main.children[3].letters),true)
@@ -208,13 +208,52 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await p.locator('.lettering,.effects').count(),0)
  await p.click('#motion')
  await p.evaluate(()=>openChapter(3,9))
- await p.waitForFunction(()=>!!main.children[9].letters?.artwork)
+ await p.waitForFunction(()=>!!main.children[9].letters?.blank)
  assert.equal(await p.evaluate(()=>main.children[9].letters.items[0].count),3)
  await p.evaluate(()=>openChapter(4,71))
  await p.waitForFunction(()=>main.children[71].letters?.items[1].start!=null)
  assert.equal(await p.evaluate(()=>main.children[71].letters.items.at(-1).start),null)
  await p.waitForFunction(()=>main.children[71].read)
  console.log('Lettering, tap, saved animation preference, impact timing and final caption passed')
+ // The sixth chapter now leads to a seventh, whose last panorama is silent.
+ await p.selectOption('#lang',{label:'Русский'})
+ await p.evaluate(()=>openChapter(5,56))
+ assert.equal(await p.locator('nav button').count(),7)
+ assert.equal(await p.locator('footer button').innerText(),'Далее · Школа Учителя →')
+ await p.click('footer button')
+ await p.waitForSelector('figure:first-child .leaf',{state:'attached'})
+ assert.equal(await p.locator('main figure').count(),84)
+ assert.equal(await p.locator('footer button').innerText(),'К началу ↑')
+ assert.equal(await p.evaluate(()=>readerScenes[6].flatMap(s=>s.lines).length),55)
+ await p.evaluate(()=>{clips.length=0;lengths.length=0;jump(6)})
+ await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['7.7.1'].clips.ru)
+ // Compare the unspoken second balloon with the empty typeset plate,
+ // including the inked outline, before its voice or letters have started.
+ assert.equal(await p.evaluate(()=>{
+  const v=main.children[6].letters, g=v.items[1]
+  if(g.start!==null || !v.blank) return false
+  const y=g.rows[0][1]-48, h=g.rows.at(-1)[3]-y+48
+  const c=document.createElement('canvas')
+  c.width=800;c.height=h
+  const ctx=c.getContext('2d')
+  ctx.drawImage(v.blank,0,-y)
+  const paper=ctx.getImageData(0,0,800,h).data
+  const shown=v.ctx.getImageData(0,y,800,h).data
+  return paper.some((v,i)=>i%4===0 && v<80) && paper.every((v,i)=>v===shown[i])
+ }),true)
+ await p.evaluate(()=>{clips.length=0;jump(83)})
+ await p.waitForSelector('figure:last-child img')
+ await p.waitForTimeout(450)
+ assert.deepEqual(await p.evaluate(()=>clips),[])
+ assert.equal(await p.evaluate(()=>readerScenes[6].at(-1).reveal),undefined)
+ assert.equal(await p.locator('#pdf').getAttribute('title'),'Скачать главу в PDF')
+ for (const [lang,label] of [['English','Back to start ↑'],['简体中文','回到开头 ↑']]){
+  await p.selectOption('#lang',{label:lang})
+  assert.equal(await p.locator('footer button').innerText(),label)
+  await p.waitForSelector('figure:last-child img')
+ }
+ console.log('Chapter seven, empty speech balloons, translated navigation and silent finale passed')
  assert.deepEqual(errors,[])
  console.log('Autoplay, saved mute, dialogue, sword, punch and reduced motion passed')
  }finally{await b?.close();server.close()}

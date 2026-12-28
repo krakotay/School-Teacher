@@ -1770,5 +1770,269 @@
   "БАМ!": [
     "BAM!",
     "轰！"
+  ],
+  "Вот! Пришли!": [
+    "Here we are!",
+    "瞧，到了！"
+  ],
+  "О! Это вы!": [
+    "Oh! It’s you!",
+    "啊！是您呀！"
+  ],
+  "Учитель! Та тётенька из Удана пришла!": [
+    "Teacher! That auntie from Wudang is here!",
+    "师父！武当那位阿姨来了！"
+  ],
+  "Какая ещё тётенька...": [
+    "Who’s she calling auntie…",
+    "谁是阿姨啊……"
+  ],
+  "Удан Внучка Удана — ВО6. Классрук — КЦ9.": [
+    "WUDANG · Wudang’s Granddaughter · FE6. Class Teacher · QC9.",
+    "武当　掌门孙女 · 筑基六层　班主任 · 凝气九层"
+  ],
+  "Школа Учителя Учитель. Хулиганка — КЦ4.": [
+    "THE TEACHER’S SCHOOL · Teacher. Troublemaker · QC4.",
+    "师父的学堂　师父　小霸王 · 凝气四层"
+  ],
+  "Вот о ком я вам говорила! Одна из лучших мечниц нашего Удана!": [
+    "This is the friend I told you about! One of Wudang’s finest swordswomen!",
+    "这就是我说的那位朋友！我们武当数一数二的女剑客！"
+  ],
+  "Недостатки Базового Метода я уже видел на стадии Конденсации Ци...": [
+    "I’d already seen the flaws in the Basic Method at Qi Condensation…",
+    "早在凝气期，我就见过基础功法的缺陷了……"
+  ],
+  "Но на следующих стадиях разница только увеличивается.": [
+    "But the gap only widens at higher stages.",
+    "可境界越高，差距反而越大。"
+  ],
+  "Полагаю, вы обе пользуетесь Базовым Методом культивации?": [
+    "I take it you both cultivate using the Basic Method?",
+    "想必二位用的都是基础功法吧？"
+  ],
+  "Тогда я бы предложил вам обеим перейти на мой Новый Метод.": [
+    "Then I’d suggest you both switch to my New Method.",
+    "那我建议二位改修我的新功法。"
+  ],
+  "Правда, несколькими ступенями культивации придётся пожертвовать.": [
+    "You’d have to give up a few levels of cultivation, though.",
+    "不过，得舍弃几层修为。"
+  ],
+  "Всего несколькими?": [
+    "Just a few?",
+    "只要几层？"
+  ],
+  "Разве не придётся начинать культивацию заново?": [
+    "Wouldn’t we have to start cultivating all over again?",
+    "难道不用从头修炼吗？"
+  ],
+  "Вовсе нет. Вы ведь уже много лет накапливали ци и укрепляли свои тела.": [
+    "Not at all. You’ve spent years gathering qi and strengthening your bodies.",
+    "当然不用。二位积蓄真气、淬炼身体，已经这么多年了。"
+  ],
+  "Всё это никуда не исчезнет при смене метода.": [
+    "Changing methods won’t undo any of that.",
+    "换了功法，这些也不会消失。"
+  ],
+  "Перестроить придётся прежде всего саму культивацию, а не заново развивать тело с нуля.": [
+    "It’s your cultivation you’ll have to rebuild. You won’t be starting from scratch with your body.",
+    "要重塑的主要是修为本身，身体可不用从头练起。"
+  ],
+  "А восстановить прежнюю ступень будет гораздо проще, чем достичь её в первый раз.": [
+    "And it’ll be much easier to regain your old level than it was to reach it the first time.",
+    "而且重回原来的层次，远比初次突破容易。"
+  ],
+  "Я согласна!": [
+    "I’m in!",
+    "我愿意！"
+  ],
+  "Ты даже не подумаешь?": [
+    "Won’t you even think it over?",
+    "你都不考虑一下？"
+  ],
+  "Я уже подумала!": [
+    "I already have!",
+    "我早就想好了！"
+  ],
+  "Девять ступеней! Столько лет культивации! И всё ради этого?!": [
+    "Nine levels! All those years of cultivation! And for what?!",
+    "整整九层！修炼了这么多年！就这？！"
+  ],
+  "Мне потребуется некоторое время, чтобы принять решение.": [
+    "I’ll need some time to decide.",
+    "我需要一点时间考虑。"
+  ],
+  "Разумеется. Тогда обсудим стоимость обучения.": [
+    "Of course. Now, let’s talk tuition.",
+    "当然。那咱们谈谈学费吧。"
+  ],
+  "Двадцать серебряных монет за переход на Новый Метод и индивидуальное сопровождение.": [
+    "Twenty silver coins to switch to the New Method, including individual guidance.",
+    "改修新功法，连同一对一指导，一共二十枚银币。"
+  ],
+  "ДВАДЦАТЬ?!": [
+    "TWENTY?!",
+    "二十枚？！"
+  ],
+  "Видите ли, после недавнего турнира наша школа стала довольно известной...": [
+    "You see, our school’s become quite well known since the tournament…",
+    "是这样，自从上回比武之后，我们学堂就小有名气了……"
+  ],
+  "Сейчас мы переживаем, так сказать, болезнь роста.": [
+    "We’re having a few… growing pains, you might say.",
+    "我们眼下嘛，算是有点……成长的烦恼。"
+  ],
+  "При этом несколько девочек из бедных семей мы приняли совершенно бесплатно.": [
+    "We’ve also taken in several girls from poor families, free of charge.",
+    "我们还收了几个家境贫寒的姑娘，学费全免。"
+  ],
+  "Так что возможность учиться есть не только у состоятельных семей.": [
+    "That way, you don’t have to come from a wealthy family to study here.",
+    "这样一来，家里不富裕的孩子也有机会来读书。"
+  ],
+  "За её обучение.": [
+    "For her tuition.",
+    "这是她的学费。"
+  ],
+  "Э?!": [
+    "Huh?!",
+    "诶？！"
+  ],
+  "Что касается меня, я сначала поговорю с дедушкой. Моё положение в Удане несколько... особенное.": [
+    "As for me, I’ll speak to Grandfather first. My position at Wudang is a little… unusual.",
+    "至于我，得先和爷爷商量一下。我在武当的身份有些……特殊。"
+  ],
+  "Не будете возражать, если пока я просто буду посещать вашу школу?": [
+    "Would you mind if I just came by to observe for now?",
+    "这几天，我能先来贵校旁听吗？"
+  ],
+  "Конечно. Наблюдайте сколько угодно.": [
+    "Of course. Stay and watch as long as you like.",
+    "当然，您想看多久都行。"
+  ],
+  "Ты лучшая!": [
+    "You’re the best!",
+    "你最好了！"
+  ],
+  "Знаю.": [
+    "I know.",
+    "我知道。"
+  ],
+  "Слабачка. Администратор и бухгалтер Школы Учителя.": [
+    "Weakling. Administrator and accountant at the Teacher’s School.",
+    "小弱鸡。师父学堂的管事兼账房。"
+  ],
+  "Я тут подумал, нам бы ещё одну комнату для индивидуальных занятий...": [
+    "I was thinking, we could use one more room for private lessons…",
+    "我在想，咱们是不是该再添一间单独授课的屋子……"
+  ],
+  "...можно и в следующем месяце.": [
+    "…next month is fine, too.",
+    "……下个月也行。"
+  ],
+  "Десять кругов вокруг двора! Начали!": [
+    "Ten laps around the yard! Go!",
+    "绕院子跑十圈！开始！"
+  ],
+  "Хулиганка. Первая ученица школы. Помощница наставника.": [
+    "Troublemaker. The school’s first student and assistant instructor.",
+    "小霸王。学堂的大弟子，兼任助教。"
+  ],
+  "Это был шестой!": [
+    "That was six!",
+    "这才第六圈！"
+  ],
+  "Десятый!": [
+    "Ten!",
+    "第十圈！"
+  ],
+  "Значит, теперь пятый!": [
+    "Then you’re on five now!",
+    "那现在算第五圈！"
+  ],
+  "Групповые занятия проводят помощники и преподаватели школы.": [
+    "Assistants and instructors teach the group classes.",
+    "集体课由助教和学堂的教习负责。"
+  ],
+  "Учитель. Разработка учебных программ. Индивидуальное обучение. Исправление ошибок культивации. Сопровождение прорывов.": [
+    "Teacher. Designs the curriculum, tutors students, corrects mistakes in cultivation and guides them through breakthroughs.",
+    "师父。编排课程，单独授课，纠正修炼中的错误，指导学生突破。"
+  ],
+  "Базовый Метод рассчитан прежде всего на мужское тело. Попытка использовать его без изменений и создаёт большую часть ваших трудностей.": [
+    "The Basic Method was designed mainly for the male body. Most of your difficulties come from trying to use it unchanged.",
+    "基础功法主要是按男子的身体设计的。你们修炼时遇到的大部分困难，都源于照搬原来的功法。"
+  ],
+  "Первый день.": [
+    "Day one.",
+    "第一天。"
+  ],
+  "Второй день.": [
+    "Day two.",
+    "第二天。"
+  ],
+  "Новый Метод культивации. Основы": [
+    "The New Cultivation Method. Fundamentals",
+    "新修炼功法入门"
+  ],
+  "Вы не держите сам метод в секрете?": [
+    "You don’t keep the method itself a secret?",
+    "您不怕功法外传吗？"
+  ],
+  "А зачем?": [
+    "Why would I?",
+    "为什么要保密？"
+  ],
+  "Самостоятельно изучать его гораздо дешевле. Но далеко не каждый способен самостоятельно обнаруживать и исправлять собственные ошибки.": [
+    "Studying on your own is much cheaper. But few people can spot their own mistakes and correct them without help.",
+    "自学可便宜多了。可要靠自己发现修炼中的错误，再自行纠正，能做到的人就不多了。"
+  ],
+  "За это мне, собственно, и платят.": [
+    "That’s what they pay me for.",
+    "大家花钱请我，就是为了这个。"
+  ],
+  "Третий день.": [
+    "Day three.",
+    "第三天。"
+  ],
+  "Не торопитесь. Сейчас важнее правильность, а не скорость.": [
+    "Take your time. Getting it right matters more than speed just now.",
+    "别急。眼下练得对比练得快更重要。"
+  ],
+  "Какими же сложными мы себе раньше делали жизнь...": [
+    "We used to make things so hard for ourselves…",
+    "我们以前可真会给自己找麻烦啊……"
+  ],
+  "Четвёртый день.": [
+    "Day four.",
+    "第四天。"
+  ],
+  "Какая примитивная техника...": [
+    "What a crude technique…",
+    "好粗浅的招式……"
+  ],
+  "...а результат всё равно впечатляет.": [
+    "…and yet the result is impressive.",
+    "……威力却依然惊人。"
+  ],
+  "Ну что? Всё ещё думаешь?": [
+    "Well? Still thinking it over?",
+    "怎么样？还在考虑？"
+  ],
+  "Нет. Теперь мне действительно нужно поговорить с дедушкой.": [
+    "No. Now I really do need to talk to Grandfather.",
+    "不。现在我真的得找爷爷谈谈了。"
+  ],
+  "Благодарю за возможность ознакомиться с вашими занятиями.": [
+    "Thank you for letting me sit in on your classes.",
+    "多谢您让我来旁听贵校的课程。"
+  ],
+  "Всегда рады вас видеть.": [
+    "You’re always welcome here.",
+    "随时欢迎您来。"
+  ],
+  "ГЛАВА 7 / ШКОЛА УЧИТЕЛЯ": [
+    "CHAPTER 7   /   THE TEACHER’S SCHOOL",
+    "第七话　师父的学堂"
   ]
 }

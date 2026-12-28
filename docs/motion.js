@@ -161,7 +161,7 @@
   const line = panel.scene.lines.find(l => !panel.done.has(l) && visible(panel.figure, l))
   if (!line) return
   const key = panel.figure.key
-  const correction = (key === '2.50' || key === '2.51') && panel.scene.lines[1] === line
+  const correction = (key === '2.50' || key === '2.51' || key === '7.54') && panel.scene.lines[1] === line
   const audio = !muted && running() ? buffer(`voices/${line.voice}-${panel.chapter + 1}-${panel.lang}`) : null
   const next = {line}
   turn = next
@@ -334,9 +334,9 @@
   const panel = current
   timer = setTimeout(async () => {
    if (panel.scene.action && !muted && running()) buffer('effects')
-   if (figure.letters && !figure.letters.artwork) {
+   if (figure.letters && !figure.letters.blank) {
     await Promise.race([figure.letters.ready,new Promise(resolve=>setTimeout(resolve,550))])
-    if (figure.letters && !figure.letters.artwork) motion.finish(figure)
+    if (figure.letters && !figure.letters.blank) motion.finish(figure)
    }
    if (current !== panel || document.hidden || !figure.isConnected) return
    current.ready = true

@@ -19,7 +19,7 @@ function block(pair,top,k,op,draw=false,cy=0,limit=800){
  let left=role=='T'||nar&&top||thought&&top||voice&&top;
  let x=left?Math.max(w/2+26,276):Math.min(774-w/2,524)
  let y=cy+h/2;
- if(!draw || process.env.READER==="bare")return h;
+ if(!draw)return h;
  if(speech){
   rect(x-w/2,y-h/2,w,h,'white',ink,Math.min(h/2,87),3.6)
   let a=(op||role=='S'&&590||206),dx=Math.max(x-w*.23,Math.min(x+w*.23,a)),dy=top?1:-1

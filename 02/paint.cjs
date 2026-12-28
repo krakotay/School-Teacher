@@ -47,7 +47,6 @@ function spec([r,ru],i,small=false){
  return {r,t:ru,kind,lines,z,f,lh,h,w}
 }
 function bubble(s,pos,y,mode,tip,len=0){
- if(process.env.READER==="bare"){printed.push([s.r,s.t]);return}
  let {kind,lines,lh,h,w,t,r,f,z}=s,x=Math.min(Math.max(w/2+26,pos),774-w/2),u=y+h/2;
  if(kind=='say'){
   let bg='#fff';rect(x-w/2,y,w,h,bg,ink,Math.min(h*.5,84),3.7)

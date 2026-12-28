@@ -49,6 +49,12 @@ module.exports = function checkDialogue(takes) {
    if (pattern.test(take.ru) && !line.includes(' ' + words[term] + ' '))
     throw Error(`${id} — ${term} → ${words[term]} missing in ${take.script}`)
   }
+  if(id.startsWith('7.')){
+   for(const [term,pattern] of Object.entries({
+    'Базовый Метод':/базов/iu,'Новый Метод':/новый метод/iu,'двадцать':/двадцать/iu,
+    'дедушка':/дедушк/iu,'тётенька':/тётеньк/iu,'обдумать':/подума/iu
+   }))if(pattern.test(take.ru)&&!line.includes(' '+words[term]+' '))throw Error('Missing '+term+' in '+id)
+  }
   const chapter = id.split('.')[0]
   for (const lang of ['ru','en','zh']) {
    const file = `${take.voice}-${chapter}-${lang}.mp3`
