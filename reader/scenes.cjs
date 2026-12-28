@@ -7,23 +7,6 @@ const roles={
  'Зритель':'crowd','Другой зритель':'other','Воображаемый одноклассник':'rival'
 }
 
-// Indices into each actor's MP3. Rotate takes within each delivery style.
-const takes={
- master:{ask:[0,8,10,1,18],say:[3,11,2,14,15,9,20],loud:[6,12,7,17],soft:[4,13,5,16,10,19]},
- seller:{ask:[7,4,11,14],say:[2,12,5,8,16,10,15],loud:[0,1,3,13,6,9]},
- mum:{ask:[1,3,8],say:[2,5,7,8],loud:[0,4,9,6]},
- rebel:{ask:[0,6,9,3],say:[2,8,10],loud:[1,7,11,4,3,9],soft:[5,10]},
- shy:{say:[1,2,5,7,0,4,6,3,1]},
- mentor:{ask:[2,6,11],say:[0,1,5,8,10],loud:[3,7,8,1,10],soft:[4,9]},
- sword:{ask:[4,9,6],say:[0,2,5,8,3,10,6],loud:[1,7],soft:[6]},
- captain:{ask:[0,5],say:[2,7],loud:[1,3,6,4],soft:[4]},
- judge:{ask:[0,1,2,3],say:[4,5],loud:[6,7]},
- pupil:{ask:[0,4],say:[3,6],loud:[5,1],soft:[2,7]},
- crowd:{ask:[0]},
- other:{say:[0]},
- rival:{ask:[0]}
-}
-
 // Contact points for the bursts of light, including panels without lettering.
 const action={
  '01/016':['steel',303,230],
@@ -63,22 +46,23 @@ function dialogue(layer,ch,k){
 }
 
 module.exports=function scenes(pages){
- const chapters=[],counters={}
+ require('./check-dialogue.cjs')(clips)
+ const chapters=[],used=new Set()
  for(const {ch,k,layers} of pages){
   const chapter=chapters[ch-1]??=[]
   const lines=layers.map(l=>dialogue(l,ch,k)).filter(Boolean).sort((a,b)=>a.y-b.y)
   if(ch==='01'&&k==='060')lines.unshift({voice:'master',tone:'loud',cx:400,y:105,height:186})
-  for(const line of lines){
-   const {voice,tone}=line
-   const options=takes[voice]?.[tone]
-   if(!options)throw Error('Missing voice for '+ch+'/'+k+' '+voice+' '+tone)
-   const key=voice+tone
-   const index=counters[key]??0
-   counters[key]=index+1
-   const [offset,duration]=clips[voice][options[index%options.length]]
-   Object.assign(line,{offset,duration})
+  for(const [i,line] of lines.entries()){
+   // Each bubble has one performance, with a separate edit per translation.
+   const id=[+ch,+k,i+1].join('.')
+   const take=clips[id]
+   if(take?.voice!==line.voice)
+    throw Error('Missing or mismatched dialogue '+id+' for '+line.voice)
+   used.add(id)
+   line.clips=['ru','en','zh'].map(lang=>take.clips[lang])
   }
   chapter.push({action:action[ch+'/'+k],lines})
  }
+ if(used.size!==Object.keys(clips).length)throw Error('Unused dialogue in voices.json')
  return chapters
 }

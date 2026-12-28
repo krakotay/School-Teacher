@@ -17,11 +17,14 @@ server.listen(0,'127.0.0.1',async()=>{
  let p=await b.newPage()
  p.setDefaultTimeout(6000)
  const errors=[]
+ const takes=require('./voices.json')
  p.on('pageerror',error=>errors.push(error.message))
  await p.addInitScript(()=>{
   window.clips=[]
+  window.lengths=[]
   const start=AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start=function(...args){
+   window.lengths.push(args[2])
    window.clips.push(this.loop?'music':args[1])
    return start.apply(this,args)
   }
@@ -40,7 +43,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>clips),[])
  await p.evaluate(()=>jump(2))
  await p.waitForFunction(()=>clips.length===1)
- assert.equal(await p.evaluate(()=>clips[0]),.05)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.3.1'].clips.ru)
  await p.click('#music')
  await p.waitForFunction(()=>clips.includes('music'))
  await p.click('#sound')
@@ -59,6 +62,9 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.click('#sound')
  await state('on')
  await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.3.1'].clips.en)
+ const [firstOffset,firstLength]=takes['1.4.1'].clips.en
+ const [secondOffset]=takes['1.4.2'].clips.en
  await p.evaluate(()=>jump(15))
  await p.waitForSelector('.spark.steel',{state:'attached'})
  await p.waitForFunction(()=>clips.includes(1.05))
@@ -67,16 +73,16 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.setViewportSize({width:360,height:420})
  await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
  await p.waitForSelector('figure:nth-child(4) .accent',{state:'attached',timeout:5000})
- await p.waitForTimeout(2100)
- assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ await p.waitForTimeout(firstLength*1000+500)
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset])
  assert.equal(await p.locator('.accent').count(),1)
  // The lower line is covered by the progress bar until the last scroll.
  await p.evaluate(()=>scrollBy(0,75))
  await p.waitForTimeout(350)
- assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset])
  await p.evaluate(()=>scrollBy(0,50))
  await p.waitForFunction(()=>clips.length===2)
- assert.deepEqual(await p.evaluate(()=>clips),[.05,1.766])
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset,secondOffset])
  await p.evaluate(()=>scrollBy(0,3))
  await p.waitForTimeout(400)
  assert.equal(await p.evaluate(()=>clips.length),2)
@@ -84,28 +90,28 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.setViewportSize({width:1200,height:550})
  await p.evaluate(()=>{clips.length=0;openChapter(2,7,.48)})
  await p.waitForFunction(()=>clips.length===1)
- assert.equal(await p.evaluate(()=>clips[0]),await p.evaluate(()=>readerScenes[2][7].lines[1].offset))
+ assert.equal(await p.evaluate(()=>clips[0]),takes['3.8.2'].clips.en[0])
  // Both lines fit. Scroll back up before the second line's turn.
  await p.setViewportSize({width:1200,height:840})
  await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
  await p.waitForFunction(()=>clips.length===1)
  await p.evaluate(()=>scrollBy(0,-130))
- await p.waitForTimeout(2100)
- assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ await p.waitForTimeout(firstLength*1000+500)
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset])
  await p.evaluate(()=>scrollBy(0,130))
  await p.waitForFunction(()=>clips.length===2)
  // With both bubbles visible, the second voice starts only after the first ends.
  await p.evaluate(()=>{clips.length=0;openChapter(0,3)})
  await p.waitForFunction(()=>clips.length===1)
  await p.waitForTimeout(600)
- assert.deepEqual(await p.evaluate(()=>clips),[.05])
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset])
  await p.waitForFunction(()=>clips.length===2)
- assert.deepEqual(await p.evaluate(()=>clips),[.05,1.766])
+ assert.deepEqual(await p.evaluate(()=>clips),[firstOffset,secondOffset])
  // Delay the first voice download, skip the panel and let it finish offscreen.
  await p.evaluate(()=>{
   const original=window.fetch
   window.fetch=async (...args)=>{
-   if(args[0]==='voices/rebel.mp3')await new Promise(resolve=>window.releaseVoice=resolve)
+   if(args[0]==='voices/rebel-2-en.mp3')await new Promise(resolve=>window.releaseVoice=resolve)
    return original(...args)
   }
   clips.length=0
@@ -126,7 +132,12 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.equal(await p.evaluate(()=>readerScenes[1][60].lines[0].voice),'rebel')
  assert.equal(await p.evaluate(()=>new Set(readerScenes.flat().flatMap(p=>p.lines.map(l=>l.voice))).size),13)
  assert.equal(await p.evaluate(()=>readerScenes.every((chapter,c)=>chapter.every((p,i)=>p.lines.every(l=>
-  l.duration>0 && l.height>0 && l.y-l.height/2>=0 && l.y+l.height/2<=book[c][i][0])))),true)
+  l.clips.length===3 && l.clips.every(([start,len])=>start>=0 && len>0) && l.height>0 && l.y-l.height/2>=0 && l.y+l.height/2<=book[c][i][0])))),true)
+ await p.goto('http://127.0.0.1:'+server.address().port+'/?ch=1&lang=zh&page=1')
+ await p.waitForSelector('figure:first-child img')
+ await p.evaluate(()=>jump(2))
+ await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.3.1'].clips.zh)
  assert.deepEqual(errors,[])
  console.log('Autoplay, saved mute, dialogue, sword, punch and reduced motion passed')
  }finally{await b?.close();server.close()}

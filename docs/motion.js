@@ -29,7 +29,7 @@
     if (!response.ok) throw Error(name)
     return response.arrayBuffer()
    }).then(data => context.decodeAudioData(data)).catch(() => {
-    buffers.delete(name)
+    if (buffers.get(name) === request) buffers.delete(name)
     return null
    })
    buffers.set(name, request)
@@ -161,7 +161,7 @@
   next.timer = setTimeout(async () => {
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
-   const data = !muted && running() ? await buffer('voices/' + line.voice) : null
+   const data = !muted && running() ? await buffer(`voices/${line.voice}-${panel.chapter + 1}-${panel.lang}`) : null
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
    panel.done.add(line)
@@ -281,12 +281,22 @@
 
  function focus(figure, chapter, language) {
   if (locale !== language) { locale = language; updateButton() }
-  if (current?.figure !== figure) {
+  if (current?.figure !== figure || current?.locale !== language) {
    clearTimeout(timer)
    cancelTurn()
    stopCues()
    current?.figure.querySelector('.effects')?.remove()
-   current = {figure, chapter, done:new Set(), spoken:new Set(), scene:window.readerScenes?.[chapter]?.[figure.n - 1] || {lines:[]}}
+   const lang = ['ru', 'en', 'zh'][language]
+   const scene = window.readerScenes?.[chapter]?.[figure.n - 1] || {lines:[]}
+   const lines = scene.lines.map(line => {
+    const [offset, duration] = line.clips[language]
+    return {...line, offset, duration}
+   })
+   // Keep decoded audio for just one chapter and language on mobile.
+   if (current?.chapter !== chapter || current?.locale !== language) {
+    for (const key of buffers.keys()) if (key.startsWith('voices/')) buffers.delete(key)
+   }
+   current = {figure, chapter, locale:language, lang, done:new Set(), spoken:new Set(), scene:{...scene, lines}}
   }
   if (current.ready) return dialogue()
   if (!figure.done || current.pending || document.hidden) return
