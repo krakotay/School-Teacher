@@ -2,15 +2,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#192c30;color:#243536;font:15px system-ui;--red:#ad402a}button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;font-weight:600}button:hover,select:hover{color:var(--red)}header,aside{position:fixed;z-index:5;background:#faf7ef}header{top:0;width:100%;height:70px;display:flex;align-items:center;padding:0 26px;gap:18px;border-bottom:1px solid #ded8cc}strong{font:bold 25px Georgia;flex:1}b{display:grid;place-items:center;background:var(--red);border-radius:5px;color:white;font:26px serif;width:37px;height:39px;box-shadow:inset 0 0 0 2px #ad402a,inset 0 0 0 3px #f7e2c3}#pdf,footer button{border-radius:7px;padding:10px 17px;background:#a93e27;color:white}aside{top:70px;width:296px;bottom:0;overflow:auto;padding:26px 15px}h2{font-size:12px;text-transform:uppercase;letter-spacing:2px;margin:0 12px 18px;color:#826f5d}nav button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border-radius:10px;margin:3px 0}nav img{width:60px;border-radius:7px}small{display:block;font-size:12px;margin-bottom:4px;color:#867565;font-weight:500}nav .on{background:#f1e2d2;color:#9e351e}section{margin-left:296px;padding-top:92px;min-height:100vh;background:radial-gradient(ellipse at top,#365354,transparent 75%) fixed}main,footer{max-width:560px;margin:auto;background:white}figure{position:relative;margin:0;background:center/cover no-repeat #efece4}figure img{width:100%;display:block}figure button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:12px;border-radius:8px}footer{text-align:center;padding:28px 0 85px}article{position:fixed;bottom:0;left:0;width:296px;z-index:6;background:#faf7ef;padding:14px 25px;border-top:1px solid #ddd4c7;display:flex;align-items:center;gap:10px;font-size:13px}aside{padding-bottom:70px}input{width:135px;accent-color:#ad402a}#menu{display:none}#status{position:fixed;bottom:58px;right:12px;background:#142728;color:white;border-radius:6px;padding:10px}#status:empty{display:none}
 @media(max-width:920px){#menu{display:block;font-size:20px}aside{display:none;top:56px;padding-bottom:72px;box-shadow:10px 0 40px #0004}aside.open{display:block}section{margin:0;padding-top:56px}header{height:56px;padding:0 9px;gap:6px}b{display:none}strong{font-size:clamp(14px,4vw,22px)}select,#pdf{font-size:13px;max-width:92px}#pdf{padding:8px}article{width:100%;height:44px;justify-content:center}input{width:60vw}}
-#sound,#music{flex:none;width:40px;height:40px;padding:8px;border-radius:50%;background:#eee7d9;color:#17464a}
+#sound,#music,#motion{flex:none;width:40px;height:40px;padding:8px;border-radius:50%;background:#eee7d9;color:#17464a}
 #sound:hover,#sound[data-state=waiting]{background:#f1e2d2;color:#9e351e}
-#sound svg,#music svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sound svg,#music svg,#motion svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #sound path,#music .off{display:none}
 #music[data-state=muted] .off{display:block}
 #music[data-state=on],#music:hover{background:#17464a;color:white}
 #music[data-state=waiting]{color:#9e351e}
 #sound .speaker,#sound[data-state=muted] .off,#sound[data-state=on] .waves,#sound[data-state=waiting] .play{display:block}
-@media(max-width:480px){header{gap:3px;padding:0 4px}#sound,#music{width:36px;height:36px;padding:7px}strong{line-height:1.05}#lang{width:78px}#pdf{white-space:nowrap}}
+@media(max-width:480px){header{gap:3px;padding:0 4px}#sound,#music,#motion{width:36px;height:36px;padding:7px}strong{line-height:1.05}#lang{width:78px}#pdf{white-space:nowrap}}
 @media(max-width:360px){#lang{width:66px}#menu{padding:2px}#pdf{padding:7px 4px}strong{font-size:13px}}
 figure{overflow:hidden}
 .effects{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -24,8 +24,20 @@ figure{overflow:hidden}
 .steel,.wind{--light:#52dcff}
 .glow{width:32%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(white, var(--light) 15%,transparent 68%);mix-blend-mode:screen}
 .spark{width:10%;aspect-ratio:13;transform-origin:left center;background:linear-gradient(white 40%,var(--light) 80%);clip-path:polygon(0 50%,75% 0,100% 49%,75% 100%)}
+#motion[aria-pressed=true]{background:#17464a;color:white}
+#motion[aria-pressed=true] .off{display:none}
+#motion:focus-visible{outline:3px solid #ecaa43;outline-offset:2px}
+@media(max-width:425px){strong{font-size:13px}#lang{width:68px}#pdf{padding:8px 4px}}
+@media(max-width:365px){strong{display:none}#menu{margin-right:auto}header{gap:6px}}
+.lettering{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+figure.revealing img{opacity:0}
 </style>
-<header><button id="menu" aria-label="☰">☰</button><b>师</b><strong></strong><button id="sound" data-state="waiting" aria-label="Включить звук">
+<header><button id="menu" aria-label="☰">☰</button><b>师</b><strong></strong><button id="motion" aria-pressed="true" aria-label="Отключить анимации">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M13 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9Z"/>
+<path d="M5 2v5M2.5 4.5h5M4 17v4M2 19h4"/>
+<path class="off" d="M3 3l18 18" stroke-width="2.4"/>
+</svg></button><button id="sound" data-state="waiting" aria-label="Включить звук">
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <path class="speaker" d="M3 9h4l5-4v14l-5-4H3z"/>
 <path class="waves" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
@@ -41,4 +53,4 @@ figure{overflow:hidden}
 <select id="lang" aria-label="Language"><option>Русский</option><option>English</option><option>简体中文</option></select><button id="pdf">↓ PDF</button></header>
 <aside><h2></h2><nav></nav></aside><section><main></main><footer></footer></section>
 <article><input type="range" min="1" value="1" aria-label="Page"><span></span></article><div id="status" role="status"></div>
-<script src="book.js"></script><script src="scenes.js"></script><script src="motion.js"></script><script src="read.js"></script></html>
+<script src="book.js"></script><script src="scenes.js"></script><script src="lettering.js"></script><script src="motion.js"></script><script src="read.js"></script></html>

@@ -1,5 +1,5 @@
 (() => {
- const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+ const motion = window.lettering
  const button = document.querySelector('#sound')
  const musicButton = document.querySelector('#music')
  const labels = [
@@ -127,7 +127,7 @@
  }
 
  function accent(panel, line) {
-  if (reduced.matches || !line.x || !panel.mark) return
+  if (!motion?.enabled || !line.x || !panel.mark) return
   const el = panel.mark('accent ' + line.tone, line.x, line.y)
   el.style.translate = line.side < 0 ? '-100% -50%' : '0 -50%'
   el.style.transform = 'scaleX(' + line.side + ')'
@@ -150,18 +150,24 @@
  function dialogue() {
   if (!current?.ready) return
   const panel = current
-  if (turn) {
-   if (visible(panel.figure, turn.line)) return
-   cancelTurn()
-  }
+  if (turn && !visible(panel.figure, turn.line)) cancelTurn()
+  panel.speaking = !!turn
+  motion?.captions(panel,visible)
+  if (turn) return
   const line = panel.scene.lines.find(l => !panel.done.has(l) && visible(panel.figure, l))
   if (!line) return
+  const key = panel.figure.key
+  const correction = (key === '2.50' || key === '2.51') && panel.scene.lines[1] === line
+  const audio = !muted && running() ? buffer(`voices/${line.voice}-${panel.chapter + 1}-${panel.lang}`) : null
   const next = {line}
   turn = next
+  panel.speaking = true
   next.timer = setTimeout(async () => {
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
-   const data = !muted && running() ? await buffer(`voices/${line.voice}-${panel.chapter + 1}-${panel.lang}`) : null
+   motion?.speech(panel,line)
+   // Never hold the next balloon hostage to a stalled voice download.
+   const data = audio && await Promise.race([audio,new Promise(resolve=>setTimeout(resolve,1200))])
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
    panel.done.add(line)
@@ -175,14 +181,29 @@
     turn = null
     dialogue()
    }, line.duration * 1000)
-  }, 120)
+  }, correction ? 360 : 120)
  }
 
  async function playScene() {
-  if (!current?.ready) return
-  dialogue()
+  if (!current?.ready || document.hidden) return
   const panel = current
   const {figure, scene} = panel
+  // The flash, sound and impact word share one cue at the point of contact.
+  // Never replay a hit that was skipped while scrolling past it.
+  if (scene.action && panel.actionAt == null) {
+   const [,cx,y] = scene.action
+   if (!visible(figure,{cx,y,height:12})) {
+    const box = figure.getBoundingClientRect()
+    if (box.top + y * box.width / 800 < header.getBoundingClientRect().bottom) {
+     panel.played = true
+     motion?.finish(figure)
+    }
+    return
+   }
+   panel.actionAt = performance.now()
+   if (motion?.enabled) animate(panel)
+  }
+  dialogue()
   if (!scene.action || muted || !running() || panel.played) return
   panel.played = true
   const effects = await buffer('effects')
@@ -230,6 +251,7 @@
  function animate(panel) {
   const {figure, scene, chapter} = panel
   const img = figure.querySelector('img')
+  const surface = figure.letters?.canvas || img
   const height = img.naturalHeight
   const overlay = document.createElement('div')
   overlay.className = 'effects'
@@ -245,7 +267,7 @@
   }
   if (figure.n === 1) {
    if (chapter === 0) glide(img, overlay)
-   else img.animate([{transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration:4500, easing:'ease-out'})
+   else surface.animate([{transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration:4500, easing:'ease-out'})
    for (let i = 0; i < 15; i++) {
     const leaf = mark('leaf', (i * 347) % 790, 65 + (i * 193) % (height * .55))
     leaf.animate([
@@ -257,7 +279,7 @@
   } else if (scene.action) {
    const [type, x, y] = scene.action
    const strike = type === 'hit' || type === 'steel'
-   if (strike) img.animate([
+   if (strike) surface.animate([
     {transform:'translate(0)'}, {transform:'translate(-4px,2px)'},
     {transform:'translate(3px,-2px)'}, {transform:'translate(-2px,1px)'}, {transform:'translate(0)'}
    ], {duration:230, delay:130})
@@ -274,13 +296,13 @@
     ], {duration:360 + i % 4 * 90, delay:100 + i % 3 * 30, easing:'ease-out'})
    }
   } else {
-   img.animate([{opacity:.82}, {opacity:1}], 310)
+   surface.animate([{opacity:.82}, {opacity:1}], 310)
   }
   panel.mark = mark
  }
 
  function focus(figure, chapter, language) {
-  if (locale !== language) { locale = language; updateButton() }
+  if (locale !== language) { locale = language; motion?.update(language); updateButton() }
   if (current?.figure !== figure || current?.locale !== language) {
    clearTimeout(timer)
    cancelTurn()
@@ -298,13 +320,19 @@
    }
    current = {figure, chapter, locale:language, lang, done:new Set(), spoken:new Set(), scene:{...scene, lines}}
   }
-  if (current.ready) return dialogue()
+  if (current.ready) return playScene()
   if (!figure.done || current.pending || document.hidden) return
   current.pending = true
-  timer = setTimeout(() => {
-   if (document.hidden || !figure.isConnected) return
+  const panel = current
+  timer = setTimeout(async () => {
+   if (panel.scene.action && !muted && running()) buffer('effects')
+   if (figure.letters && !figure.letters.artwork) {
+    await Promise.race([figure.letters.ready,new Promise(resolve=>setTimeout(resolve,550))])
+    if (figure.letters && !figure.letters.artwork) motion.finish(figure)
+   }
+   if (current !== panel || document.hidden || !figure.isConnected) return
    current.ready = true
-   if (!reduced.matches) animate(current)
+   if (motion?.enabled && !current.scene.action) animate(current)
    playScene()
   }, 130)
  }
@@ -338,16 +366,20 @@
  document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cancelTurn(); stopCues() }
   enable()
+  if (!document.hidden && current?.ready) playScene()
   if (!document.hidden && current && !current.ready) {
    current.pending = false
    clearTimeout(timer)
    focus(current.figure, current.chapter, locale)
   }
  })
- window.visualViewport?.addEventListener('resize', dialogue)
- window.visualViewport?.addEventListener('scroll', dialogue)
- new MutationObserver(dialogue).observe(chapters, {attributes:true, attributeFilter:['class']})
+ window.visualViewport?.addEventListener('resize', playScene)
+ window.visualViewport?.addEventListener('scroll', playScene)
+ new MutationObserver(playScene).observe(chapters, {attributes:true, attributeFilter:['class']})
  addEventListener('online', enable)
+ window.addEventListener('motionchange', () => {
+  if (motion.enabled && current?.ready && !current.scene.action && !current.figure.querySelector('.effects')) animate(current)
+ })
  window.focusPanel = focus
  enable()
 })()

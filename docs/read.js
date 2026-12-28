@@ -39,7 +39,15 @@ function pump(){
   function finish(ok){
    if(!f.busy)return
    clearTimeout(timer);img.onerror=img.onload=null;active--;f.busy=false
-   if(ok){f.done=true;f.replaceChildren(img);f.style.backgroundImage='none';if(f.isConnected&&f.n===+slider.value)window.focusPanel?.(f,ch,l)}
+   if(ok){
+    f.done=true
+    f.replaceChildren(img)
+    if(!f.scene?.reveal)f.style.backgroundImage='none'
+    if(f.isConnected){
+     if(f.near && f.n>=+slider.value)window.lettering?.prepare(f,img,f.scene,l)
+     if(f.n===+slider.value)window.focusPanel?.(f,ch,l)
+    }
+   }
    else if(f.isConnected){
     if(f.tries===0||f.tries%4===0)refreshBook()
     if(f.tries>0)f.innerHTML='<button>↻ '+t[11]+'</button>'
@@ -52,7 +60,15 @@ function pump(){
  }
 }
 function pos(){
- const i=Math.max(0,Array.from(main.children).findLastIndex(f=>f.getBoundingClientRect().top<=innerHeight*.4))
+ // A short dialogue-only panel must still get a turn when aligned at the top.
+ const figures=main.children
+ const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-1
+ const top=main.offsetTop
+ const i=atEnd?figures.length-1:Math.max(0,Array.from(figures).findLastIndex((f,n)=>{
+  const limit=n?Math.min(innerHeight*.4,top+figures[n-1].offsetHeight*.65):top
+  return f.getBoundingClientRect().top<=limit
+ }))
+ window.lettering?.passed(i+1)
  slider.value=i+1;$('article span').textContent=(i+1)+' / '+slider.max
  window.focusPanel?.(main.children[i],ch,l)
  localStorage['p'+ch]=i
@@ -74,10 +90,15 @@ function openChapter(index,page=0,ratio=0){
   b.innerHTML='<img alt="" src="'+i+'.webp"><div><small>'+t[2]+' 0'+(i+1)+(l===2?' 话':'')+'</small>'+t[i+3]+'</div>'
   b.onclick=()=>openChapter(i);return b
  }))
+ window.lettering?.clear()
  observer?.disconnect();queue=[]
  slider.max=book[ch].length
  main.replaceChildren(...book[ch].map((row,i)=>{
-  let f=document.createElement('figure');f.id=row[l+1];f.n=i+1;f.tries=0;f.style.aspectRatio='800/'+row[0];return f
+  const f=document.createElement('figure')
+  f.id=row[l+1];f.n=i+1;f.key=(ch+1)+'.'+f.n
+  f.scene=window.readerScenes?.[ch]?.[i];f.tries=0
+  f.style.aspectRatio='800/'+row[0]
+  return f
  }))
  $('footer').innerHTML='<button>'+(ch===book.length-1?t[10]+' ↑':t[9]+' · '+t[4+ch]+' →')+'</button>'
  $('footer button').onclick=()=>openChapter((ch+1)%book.length)
@@ -85,7 +106,13 @@ function openChapter(index,page=0,ratio=0){
  observer=new IntersectionObserver(entries=>{
   for(let {target:f,isIntersecting:v} of entries){
    f.near=v
-   if(v&&!f.done){f.style.backgroundImage='url(p/'+f.id+'.webp)';queue.push(f)}
+   if(!v && f.letters)window.lettering?.finish(f,false)
+   if(v && f.done && f.n>=+slider.value)window.lettering?.prepare(f,f.querySelector('img'),f.scene,l)
+   if(v&&!f.done){
+    const bare=window.lettering?.enabled && f.scene?.reveal?.art
+    f.style.backgroundImage='url(p/'+(bare||f.id)+'.webp)'
+    queue.push(f)
+   }
   }
   queue.sort((a,b)=>Math.abs(a.n-slider.value)-Math.abs(b.n-slider.value));pump()
  },{rootMargin:'115% 0px'})

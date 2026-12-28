@@ -19,7 +19,7 @@ function block(pair,top,k,op,draw=false,cy=0,limit=800){
  let left=role=='T'||nar&&top||thought&&top||voice&&top;
  let x=left?Math.max(w/2+26,276):Math.min(774-w/2,524)
  let y=cy+h/2;
- if(!draw)return h;
+ if(!draw || process.env.READER==="bare")return h;
  if(speech){
   rect(x-w/2,y-h/2,w,h,'white',ink,Math.min(h/2,87),3.6)
   let a=(op||role=='S'&&590||206),dx=Math.max(x-w*.23,Math.min(x+w*.23,a)),dy=top?1:-1
@@ -170,6 +170,7 @@ ctx.restore()}}
  await require("../reader/props.cjs")(ctx,label,rect,"01/"+name)
  await require("../reader/apply.cjs")(ctx,"01/"+name)
  if(process.env.READER)return require("../reader/capture.cjs").save(name,c,end)
+ if(process.env.LETTER_PLATES)fs.writeFileSync('../reader/work/01/'+name+'-ru.png',c.toBuffer('image/png'))
  let buf=await sharp(c.toBuffer('image/png')).extract({left:0,top:0,width:800,height:end}).jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()
  fs.writeFileSync('pages/'+name+'.jpg',buf)
  console.log(n,w,end,buf.length)

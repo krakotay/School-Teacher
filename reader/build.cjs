@@ -60,7 +60,11 @@ async function encode(src){
  }
  return [name,info.height,data.length]
 }
-async function page({dir,ch,k,layers}){
+const scenes=require('./scenes.cjs')(pages)
+const reveals=require('./reveals.cjs')
+async function page(panel){
+ const {dir,ch,k,layers}=panel
+ const translations=[]
  const src=dir+'/'+k
  const ru=await encode(+ch<=2?ch+'/pages/'+k+'.jpg':src+'-ru.png')
  const a=[ru]
@@ -71,8 +75,11 @@ async function page({dir,ch,k,layers}){
   const c=createCanvas(800,im.height),ctx=c.getContext('2d')
   ctx.drawImage(im,0,0)
   for(const l of layers)letter(ctx,l,tr[items[l.id]][i],i===1)
-  a.push(await encode(c.toBuffer('image/png')))
+  const png=c.toBuffer('image/png')
+  translations.push(png)
+  a.push(await encode(png))
  }
+ await reveals(panel,scenes[ch-1][k-1],translations,im.height,encode)
  return a
 }
 ;(async()=>{
@@ -91,6 +98,6 @@ async function page({dir,ch,k,layers}){
  }
  const used=new Set(book.flat().flatMap(r=>r.slice(1)))
  fs.writeFileSync(site+'/book.js','const book='+JSON.stringify(book)+';\n')
- fs.writeFileSync(site+'/scenes.js','window.readerScenes='+JSON.stringify(require('./scenes.cjs')(pages))+';\n')
+ fs.writeFileSync(site+'/scenes.js','window.readerScenes='+JSON.stringify(scenes)+';\n')
  console.log(book.map(x=>x.length),used.size)
 })()
