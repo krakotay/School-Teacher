@@ -43,6 +43,8 @@
   if (read) f.read=true
   const view = f.letters
   if (!view) return
+  // An evicted canvas must not restart text that was already on screen.
+  if (!read) f.shown=view.items.map(g=>g.start!=null)
   clearTimeout(view.timeout)
   cancelAnimationFrame(view.frame)
   view.canvas.remove()
@@ -100,8 +102,8 @@
   canvas.height = printed.naturalHeight
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  const items = groups.filter(g=>g.rows[lang].length).map(g=>({
-   ...g, rows:g.rows[lang], start:null, done:false
+  const items = groups.filter(g=>g.rows[lang].length).map((g,i)=>({
+   ...g, rows:g.rows[lang], start:f.shown?.[i]?0:null, factor:f.shown?.[i]?0:1, done:false
   }))
   const view = {items,canvas,ctx,printed}
   canvas.setAttribute('aria-hidden','true')
@@ -144,7 +146,9 @@
   let moving=false
   for (const item of items) {
    if (item.start==null) continue
-   const elapsed=now-item.start
+   // A smaller factor compresses both the wait and the typing. Keeping
+   // the original time origin also catches up an animation already running.
+   const elapsed=item.factor ? (now-item.start)/item.factor-item.delay : Infinity
    if (!item.done) moving=true
    if (elapsed<0) continue
    if (item.cloud) {
@@ -152,7 +156,7 @@
     copy(ctx,blank,item.cloud)
     ctx.globalAlpha=1
    }
-   let progress=Math.min(1,Math.max(0,(elapsed-(item.cloud?80:0))/item.duration))
+   let progress=item.factor===0?1:Math.min(1,Math.max(0,(elapsed-(item.cloud?80:0))/item.duration))
    if (item.counting && progress<1) {
     // Three beats for the three repetitions, with a rest between numbers.
     const beat=progress*3
@@ -181,21 +185,58 @@
 
  function start(f,item,delay,duration) {
   if (!item || item.start!=null) return
-  item.start=performance.now()+delay
+  item.start=performance.now()
+  item.delay=delay
   item.duration=duration
   paint(f)
  }
 
- function speech(panel,line) {
+ function speech(panel,line,delay=0) {
   const f=panel.figure
   const group=f.letters?.items.find(g=>g.voice===panel.scene.lines.indexOf(line))
-  if (!group) return
+  if (!group || group.start!=null) return
   // A thought lingers. Battle calls are read as one burst before the strike.
   const key=f.key
   const call=['5.36','5.54','5.12','4.56'].includes(key)
   group.counting=key==='2.50' && group.voice===0
   const duration=group.counting?line.duration*920:call?220:Math.min(line.tone==='soft'?2350:1950,line.duration*760)
-  start(f,group,0,duration)
+  start(f,group,delay,duration)
+ }
+
+ // Measure each inscription in the usable reading area, not the entire
+ // panel. Only speed up: reversing the scroll cannot rewind printed letters.
+ function position(panel,area,visible) {
+  const f=panel.figure
+  const view=f.letters
+  if (!view || document.hidden) return
+  const {box,top,bottom}=area(f)
+  if (bottom<=top || !box.width) return
+  let changed=false
+  for (const g of view.items) {
+   if (g.done || !g.factor) continue
+   const first=g.rows[0][1], last=g.rows.at(-1)[3]
+   const y=box.top+first*box.width/800
+   const fraction=(y+(last-first)*box.width/1600-top)/(bottom-top)
+   // Full text in the top tenth; original tempo below 56%.
+   const factor=y<=top?0:Math.max(0,(fraction-.10)/.46)
+   g.factor=Math.min(factor,g.factor)
+   if (!factor) {
+    g.start=0
+    changed=true
+    continue
+   }
+   // A high reply may be read while the preceding voice is still playing.
+   const early=g.factor<.5 || (g.factor<1 && !panel.ready && g.voice===0)
+   if (early && g.start==null && g.voice>=0) {
+    const line=panel.scene.lines[g.voice]
+    if (visible(f,line)) speech(panel,line,panel.ready?120:250)
+   }
+  }
+  if (changed) {
+   if (view.items.every(g=>g.done || g.factor===0)) return finish(f)
+   paint(f)
+  }
+  if (!panel.ready && !panel.scene.action) captions(panel,visible)
  }
 
  function captions(panel,visible) {
@@ -204,22 +245,12 @@
   if (!items) return
   const key=f.key
   f.letters.endCheck=()=>captions(panel,visible)
-  const box=f.getBoundingClientRect()
-  const top=document.querySelector('header').getBoundingClientRect().bottom
   let order=0
   for (const g of items) {
    if (g.start!=null) continue
    const first=g.rows[0],last=g.rows.at(-1)
    const pos={cx:(first[0]+first[2])/2,y:(first[1]+last[3])/2,height:last[3]-first[1]}
-   // Jumping into the middle of a panel should not leave a hole above
-   // the reader. Complete skipped text silently, without starting a turn.
-   if (box.top+first[1]*box.width/800 < top
-       && !visible(f,g.voice>=0?panel.scene.lines[g.voice]:pos)) {
-    g.start=performance.now()-1000
-    g.duration=1
-    paint(f)
-    continue
-   }
+   if (!panel.ready && g.factor===1) continue
    if (g.voice>=0) continue
    if (g.kind==='impact' ? panel.actionAt==null : !visible(f,pos)) continue
    // Impact lettering lands with the hit. Read the technique after the aura,
@@ -235,7 +266,7 @@
     delay=420
    }
    const duration=key==='2.58'?1600:g.kind==='story'?950:g.kind==='impact'?100:240
-   start(f,g,delay,duration)
+   start(f,g,delay+(panel.ready?0:130),duration)
   }
  }
 
@@ -243,9 +274,8 @@
   const f=e.target.closest('figure')
   if (f?.letters) finish(f)
  })
- window.lettering={prepare,finish,speech,captions,update,
+ window.lettering={prepare,finish,speech,captions,position,update,
   get enabled(){return enabled},
-  passed(n){for(const f of active)if(f.n<n)finish(f)},
   clear(){for(const f of active)finish(f)}
  }
 })()

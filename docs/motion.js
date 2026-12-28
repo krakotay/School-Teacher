@@ -107,19 +107,23 @@
  const header = document.querySelector('header')
  const progress = document.querySelector('article')
  const chapters = document.querySelector('aside')
- function visible(figure, line) {
-  if (document.hidden || !figure.isConnected || (chapters.matches('.open') && chapters.offsetWidth)) return false
+ function readingArea(figure, cx=400) {
   const box = figure.getBoundingClientRect()
   const view = window.visualViewport
-  const left = view?.offsetLeft || 0, top = view?.offsetTop || 0
+  const left = view?.offsetLeft || 0, offset = view?.offsetTop || 0
   const right = left + (view?.width || innerWidth)
-  const bottom = top + (view?.height || innerHeight)
-  const scale = box.width / 800
-  const x = box.left + (line.cx ?? 400) * scale
-  if (!scale || x < left || x > right) return false
+  const x = box.left + cx * box.width / 800
   const bar = progress.getBoundingClientRect()
-  const start = Math.max(top, header.getBoundingClientRect().bottom)
-  const end = x >= bar.left && x <= bar.right ? Math.min(bottom, bar.top) : bottom
+  const top = Math.max(offset, header.getBoundingClientRect().bottom)
+  const edge = offset + (view?.height || innerHeight)
+  const bottom = x >= bar.left && x <= bar.right ? Math.min(edge, bar.top) : edge
+  return {box,top,bottom,inWidth:x>=left && x<=right}
+ }
+ function visible(figure, line) {
+  if (document.hidden || !figure.isConnected || (chapters.matches('.open') && chapters.offsetWidth)) return false
+  const {box,top:start,bottom:end,inWidth} = readingArea(figure,line.cx)
+  const scale = box.width / 800
+  if (!scale || !inWidth) return false
   const y = box.top + line.y * scale
   // For exceptionally large text at high zoom, require the centre to be in view.
   const half = Math.min((line.height || 40) * scale / 2, (end - start) * .45)
@@ -162,10 +166,13 @@
   const next = {line}
   turn = next
   panel.speaking = true
+  // Lettering may shorten the pause as the reader scrolls. Keep the
+  // original timing and visibility checks for the actual performance.
+  const pause = correction ? 360 : 120
+  motion?.speech(panel,line,pause)
   next.timer = setTimeout(async () => {
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
-   motion?.speech(panel,line)
    // Never hold the next balloon hostage to a stalled voice download.
    const data = audio && await Promise.race([audio,new Promise(resolve=>setTimeout(resolve,1200))])
    if (turn !== next) return
@@ -181,7 +188,7 @@
     turn = null
     dialogue()
    }, line.duration * 1000)
-  }, correction ? 360 : 120)
+  }, pause)
  }
 
  async function playScene() {
@@ -320,6 +327,7 @@
    }
    current = {figure, chapter, locale:language, lang, done:new Set(), spoken:new Set(), scene:{...scene, lines}}
   }
+  motion?.position(current,readingArea,visible)
   if (current.ready) return playScene()
   if (!figure.done || current.pending || document.hidden) return
   current.pending = true
@@ -373,8 +381,12 @@
    focus(current.figure, current.chapter, locale)
   }
  })
- window.visualViewport?.addEventListener('resize', playScene)
- window.visualViewport?.addEventListener('scroll', playScene)
+ function viewportChanged() {
+  if (current) motion?.position(current,readingArea,visible)
+  playScene()
+ }
+ window.visualViewport?.addEventListener('resize', viewportChanged)
+ window.visualViewport?.addEventListener('scroll', viewportChanged)
  new MutationObserver(playScene).observe(chapters, {attributes:true, attributeFilter:['class']})
  addEventListener('online', enable)
  window.addEventListener('motionchange', () => {

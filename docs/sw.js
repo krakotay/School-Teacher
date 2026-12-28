@@ -1,4 +1,4 @@
-const version='school-v7'
+const version='school-v8'
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(['index.html','book.js','read.js','scenes.js','lettering.js','motion.js'].map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))

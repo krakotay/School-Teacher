@@ -161,10 +161,42 @@ server.listen(0,'127.0.0.1',async()=>{
  // A short text-only panel should remain selected even on tall screens.
  await p.setViewportSize({width:390,height:844})
  await p.evaluate(()=>openChapter(1,53))
- await p.waitForFunction(()=>!!main.children[53].letters?.items[0].start)
+ // The entire line is already in the upper tenth. No canvas or dwell time.
+ await p.waitForFunction(()=>main.children[53].read && main.children[53].done)
  assert.equal(await p.inputValue('article input'),'54')
- await p.locator('figure:nth-child(54)').click()
- assert.equal(await p.evaluate(()=>main.children[53].read && !main.children[53].letters),true)
+ assert.equal(await p.locator('figure:nth-child(54) .lettering').count(),0)
+ // Skipped pages stay printed even when first loaded on the return trip.
+ await p.evaluate(()=>jump(18))
+ await p.waitForSelector('figure:nth-child(19) img')
+ assert.equal(await p.evaluate(()=>main.children[18].read && !main.children[18].letters),true)
+ // Move a long line up while typing, then reverse before it finishes.
+ await p.evaluate(()=>{openChapter(2,4);scrollBy(0,-215);pos()})
+ await p.waitForFunction(()=>!!main.children[4].letters?.artwork)
+ const pace=await p.evaluate(()=>{
+  const f=main.children[4], g=f.letters.items[0]
+  const initial=g.factor
+  scrollBy(0,135);pos()
+  const faster=g.factor
+  scrollBy(0,-135);pos()
+  return [initial,faster,g.factor,g.delay]
+ })
+ assert.ok(pace[0]>.5 && pace[0]<1 && pace[1]>0 && pace[1]<pace[0])
+ assert.equal(pace[1],pace[2])
+ assert.ok(pace[3]*pace[1]<100)
+ assert.equal(await p.evaluate(()=>{
+  scrollBy(0,245);pos()
+  const f=main.children[4]
+  return f.read && !f.letters
+ }),true)
+ await p.evaluate(()=>scrollBy(0,-200))
+ assert.equal(await p.locator('figure:nth-child(5) .lettering').count(),0)
+ // Below the reading line, a tap can still finish the entire panel.
+ await p.evaluate(()=>openChapter(0,3))
+ await p.waitForFunction(()=>!!main.children[3].letters?.artwork)
+ assert.deepEqual(await p.evaluate(()=>main.children[3].letters.items.map(g=>g.factor)),[0,1])
+ await p.locator('figure:nth-child(4)').click()
+ assert.equal(await p.evaluate(()=>main.children[3].read && !main.children[3].letters),true)
+ console.log('Height-dependent delay, typing, skipped pages and reverse scroll passed')
  await p.evaluate(()=>openChapter(1,49))
  await p.waitForFunction(()=>main.children[49].letters?.items.some(g=>g.counting))
  await p.click('#motion')

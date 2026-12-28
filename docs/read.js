@@ -68,7 +68,12 @@ function pos(){
   const limit=n?Math.min(innerHeight*.4,top+figures[n-1].offsetHeight*.65):top
   return f.getBoundingClientRect().top<=limit
  }))
- window.lettering?.passed(i+1)
+ // Remember even skipped figures whose images are still loading.
+ for(let n=i-1;n>=0 && !figures[n].passed;n--){
+  const f=figures[n]
+  f.passed=true
+  window.lettering?.finish(f)
+ }
  slider.value=i+1;$('article span').textContent=(i+1)+' / '+slider.max
  window.focusPanel?.(main.children[i],ch,l)
  localStorage['p'+ch]=i
@@ -109,7 +114,7 @@ function openChapter(index,page=0,ratio=0){
    if(!v && f.letters)window.lettering?.finish(f,false)
    if(v && f.done && f.n>=+slider.value)window.lettering?.prepare(f,f.querySelector('img'),f.scene,l)
    if(v&&!f.done){
-    const bare=window.lettering?.enabled && f.scene?.reveal?.art
+    const bare=!f.read && window.lettering?.enabled && f.scene?.reveal?.art
     f.style.backgroundImage='url(p/'+(bare||f.id)+'.webp)'
     queue.push(f)
    }
