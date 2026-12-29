@@ -1,5 +1,6 @@
 const clips=require('./voices.json')
 const roles={
+ 'Настоятель':'abbot','Главный Финансист':'finance','Дракончик':'dragon',
  T:'master',N:'master',S:'seller',V:'seller',G:'rebel',A:'mum',M:'master',
  'Учитель':'master','Мать Хулиганки':'mum','Хулиганка':'rebel','Слабачка':'shy',
  'Классрук':'mentor','Внучка Удана':'sword','Женский голос':'sword',
@@ -27,7 +28,16 @@ const action={
  '06/026':['hit',400,430],'06/032':['wind',320,350],'06/048':['aura',257,224],
  '07/012':['aura',395,384],'07/021':['aura',400,530],
  '07/025':['steel',380,261],'07/028':['hit',365,301],
- '07/074':['aura',437,358],'07/076':['hit',595,420]
+ '07/074':['aura',437,358],'07/076':['hit',595,420],
+ '08/003':['aura',415,328],'08/014':['steel',406,345],
+ '08/027':['click',425,764,4],'08/032':['aura',391,515],
+ '08/034':['aura',400,580],'08/037':['aura',501,469],
+ '08/039':['aura',390,618],'08/043':['aura',413,530],
+ '08/047':['steel',358,381],'08/048':['aura',516,238],
+ '08/057':['wind',304,488],'08/058':['hit',419,350],
+ '08/061':['steel',376,300],'08/062':['hit',565,262],
+ '09/015':['click',511,502,1],'09/018':['hit',419,350],
+ '09/027':['hit',382,503],'09/040':['wind',427,304]
 }
 
 function dialogue(layer,ch,k){
@@ -61,6 +71,10 @@ module.exports=function scenes(pages){
    const take=clips[id]
    if(take?.voice!==line.voice)
     throw Error('Missing or mismatched dialogue '+id+' for '+line.voice)
+   if(+ch>=8){
+    const layer=layers.find(l=>Math.round(l.y)===line.y)
+    if(layer?.t.replace(/\s+/g,' ').trim()!==take.ru)throw Error('Stale dialogue '+id)
+   }
    used.add(id)
    line.clips=['ru','en','zh'].map(lang=>take.clips[lang])
   }

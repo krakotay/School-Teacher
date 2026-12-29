@@ -197,6 +197,27 @@
   }, pause)
  }
 
+ // Each bead has a short wooden attack and a softer, lower resonance.
+ function abacus(count) {
+  for (let i=0;i<count;i++) {
+   const at=context.currentTime+.025+i*.145
+   for (const pitch of [930,2210]) {
+    const node=context.createOscillator(), gain=context.createGain()
+    const hz=pitch*[1,1.12,.96,1.07][i]
+    node.frequency.setValueAtTime(hz,at)
+    node.frequency.exponentialRampToValueAtTime(hz*.74,at+.028)
+    gain.gain.setValueAtTime(0,at)
+    gain.gain.linearRampToValueAtTime(pitch < 1000 ? .15 : .075,at+.001)
+    gain.gain.exponentialRampToValueAtTime(.0001,at+.039)
+    node.connect(gain).connect(context.destination)
+    playing.add(node)
+    node.onended=()=>playing.delete(node)
+    node.start(at)
+    node.stop(at+.04)
+   }
+  }
+ }
+
  async function playScene() {
   if (!current?.ready || document.hidden) return
   const panel = current
@@ -209,7 +230,8 @@
     const box = figure.getBoundingClientRect()
     if (box.top + y * box.width / 800 < header.getBoundingClientRect().bottom) {
      panel.played = true
-     motion?.finish(figure)
+     panel.actionAt = performance.now()
+     dialogue()
     }
     return
    }
@@ -219,9 +241,11 @@
   dialogue()
   if (!scene.action || muted || !running() || panel.played) return
   panel.played = true
+  const [type,cx,y,count] = scene.action
+  if (type === 'click') return abacus(count)
   const effects = await buffer('effects')
   if (current !== panel || muted || !running() || !effects) return
-  const [type] = scene.action
+  if (!visible(figure,{cx,y,height:12})) return
   if (type === 'steel') play(effects, 1.05, 1.35, .38)
   else if (type === 'hit') {
    play(effects, 2.5, .9, .18, 0, 1.55)
@@ -291,6 +315,11 @@
    }
   } else if (scene.action) {
    const [type, x, y] = scene.action
+   if (type === 'click') {
+    surface.animate([{transform:'translateX(0)'},{transform:'translateX(1px)'},{transform:'translateX(0)'}],
+     {duration:145,iterations:scene.action[3]})
+    return
+   }
    const strike = type === 'hit' || type === 'steel'
    if (strike) surface.animate([
     {transform:'translate(0)'}, {transform:'translate(-4px,2px)'},
@@ -339,7 +368,7 @@
   current.pending = true
   const panel = current
   timer = setTimeout(async () => {
-   if (panel.scene.action && !muted && running()) buffer('effects')
+   if (panel.scene.action && panel.scene.action[0] !== 'click' && !muted && running()) buffer('effects')
    if (figure.letters && !figure.letters.blank) {
     await Promise.race([figure.letters.ready,new Promise(resolve=>setTimeout(resolve,550))])
     if (figure.letters && !figure.letters.blank) motion.finish(figure)

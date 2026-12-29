@@ -49,6 +49,15 @@ module.exports = function checkDialogue(takes) {
    if (pattern.test(take.ru) && !line.includes(' ' + words[term] + ' '))
     throw Error(`${id} — ${term} → ${words[term]} missing in ${take.script}`)
   }
+  if(/^[89]\./.test(id)){
+   for(const [term,pattern] of Object.entries({
+    'внучка':/внуч/iu,'дедушка':/дедушк/iu,'согласиться':/соглас[ен]/iu,
+    'двор':/двор/iu,'плечо':/плеч/iu,'Новый Метод':/новый метод/iu,
+    'Возведение Основания':/возведени. основан/iu,'Зарождающаяся Душа':/зарождающ/iu,
+    'прорыв':/прорыв/iu,'год':/ лет[. ]/iu,'тысяча':/тысяч/iu,'сорок':/сорок/iu,
+    'серебряная монета':/серебряных монет/iu,'материалы':/материал/iu,'монстр':/монстр/iu
+   }))if(pattern.test(take.ru)&&!line.includes(' '+words[term]+' '))throw Error('Missing '+term+' in '+id)
+  }
   if(id.startsWith('7.')){
    for(const [term,pattern] of Object.entries({
     'Базовый Метод':/базов/iu,'Новый Метод':/новый метод/iu,'двадцать':/двадцать/iu,

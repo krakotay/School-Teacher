@@ -1,0 +1,8 @@
+{
+  "background": {"file":"09/art/4.webp","crop":[733,1093,344,344]},
+  "camera": {"eye":106,"horizon":0.45,"focal":2.12},
+  "sheet": "08/art/cast.webp",
+  "cast": [
+    {"name":"Дракончик","crop":[1065,0,471,1024],"pivot":1300,"sole":1010,"crown":30,"x":0,"z":388}
+  ]
+}

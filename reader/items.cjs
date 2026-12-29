@@ -1,7 +1,7 @@
 const fs=require('fs')
 const layout=require('./ru-layout.json')
 const items=[],pages=[]
-for(let c=1;c<=7;c++){
+for(let c=1;c<=9;c++){
  const ch='0'+c,dir=__dirname+'/work/'+ch
  for(let file of fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort()){
   const layers=[]

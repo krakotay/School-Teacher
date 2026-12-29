@@ -2034,5 +2034,393 @@
   "ГЛАВА 7 / ШКОЛА УЧИТЕЛЯ": [
     "CHAPTER 7   /   THE TEACHER’S SCHOOL",
     "第七话　师父的学堂"
+  ],
+  "Настоятель. Глава секты Удан. Родной дедушка Внучки Удана.": [
+    "The Abbot. Head of the Wudang Sect. The swordswoman’s grandfather.",
+    "掌门。武当派掌门，女剑客的亲爷爷。"
+  ],
+  "Должно быть, вы очень любите свою внучку, раз нашли время лично посетить нашу скромную школу.": [
+    "You must love your granddaughter dearly to make time to visit our humble school in person.",
+    "您亲自抽空来我们这小小的学堂，一定很疼爱孙女吧。"
+  ],
+  "Обычный деловой этикет. Ничего особенного.": [
+    "Just common business courtesy. Nothing special.",
+    "生意上的基本礼数罢了。没什么特别的。"
+  ],
+  "Кроме того, мне действительно хотелось познакомиться с человеком, обладающим столь глубокими познаниями в культивации.": [
+    "Besides, I really wanted to meet someone with such a profound understanding of cultivation.",
+    "再说，我也很想结识一位对修炼有如此深刻见解的人。"
+  ],
+  "Удивительный метод.": [
+    "An astonishing method.",
+    "真是了不起的法门。"
+  ],
+  "Знаете, она с детства проявляла исключительные способности к владению мечом.": [
+    "You know, she showed exceptional talent for the sword from a very young age.",
+    "你知道吗，她从小就展现出非凡的剑术天赋。"
+  ],
+  "И мне всегда было искренне жаль, что её возможности настолько ограничены культивацией.": [
+    "And it always broke my heart that her cultivation held her back so much.",
+    "她的本事一直受修为所限，我着实替她惋惜。"
+  ],
+  "Всю жизнь я считал, что причина исключительно в её поле.": [
+    "All my life I thought it was simply because she was a woman.",
+    "我这一辈子都以为，原因只在于她是女子。"
+  ],
+  "Непросто принять, что всё это время дело было в методе.": [
+    "It’s hard to accept that it was the method all along.",
+    "要承认问题一直出在功法上，实在不容易。"
+  ],
+  "Тогда, полагаю, нам стоит обсудить долгосрочное сотрудничество.": [
+    "Then perhaps we should discuss a long-term partnership.",
+    "那我想，我们可以谈谈长期合作了。"
+  ],
+  "Позвольте сразу уточнить. Я не намерен конкурировать с Уданом за ваших учениц.": [
+    "Let me be clear up front. I have no intention of competing with Wudang for your female disciples.",
+    "有一点先说清楚。我无意跟武当争抢女弟子。"
+  ],
+  "У меня они будут изучать культивацию.": [
+    "They’ll study cultivation with me.",
+    "她们在我这里学修炼。"
+  ],
+  "А боевым искусствам пусть обучаются у вас.": [
+    "And learn martial arts from you.",
+    "武艺则跟你们学。"
+  ],
+  "Они останутся ученицами вашей секты и смогут возвращаться в любое время.": [
+    "They’ll remain disciples of your sect and can return whenever they like.",
+    "她们仍是贵派弟子，随时可以回去。"
+  ],
+  "Весьма разумный подход.": [
+    "Very sensible.",
+    "很有道理。"
+  ],
+  "В частности, я готов взять вашу внучку на индивидуальное обучение сроком на десять лет.": [
+    "Specifically, I’m prepared to take your granddaughter on for ten years of private instruction.",
+    "具体来说，我愿单独指导您的孙女，为期十年。"
+  ],
+  "Сорок серебряных монет в месяц.": [
+    "Forty silver coins a month.",
+    "每月四十枚银币。"
+  ],
+  "Полная предоплата за весь срок.": [
+    "The full term paid in advance.",
+    "全部费用一次付清。"
+  ],
+  "ЩЁЛК-ЩЁЛК-ЩЁЛК-ЩЁЛК!": [
+    "CLACK-CLACK-CLACK-CLACK!",
+    "啪嗒啪嗒啪嗒啪嗒！"
+  ],
+  "40 × 12 × 10 = 4800 серебряных монет.": [
+    "40 × 12 × 10 = 4,800 silver coins.",
+    "40 × 12 × 10 = 4800 枚银币。"
+  ],
+  "Согласен.": [
+    "Agreed.",
+    "成交。"
+  ],
+  "Если, конечно, внученька согласна.": [
+    "Provided, of course, my granddaughter agrees.",
+    "当然，得看我的乖孙女愿不愿意。"
+  ],
+  "Дедушка, я уже несколько дней назад всё решила.": [
+    "Grandpa, I made up my mind days ago.",
+    "爷爷，我几天前就决定好了。"
+  ],
+  "Прямо сейчас?!": [
+    "Right now?!",
+    "就现在？！"
+  ],
+  "Она уже запомнила весь порядок перехода?!": [
+    "She’s memorized the whole transition already?!",
+    "她已经记住了转换的全部步骤？！"
+  ],
+  "Хорошо. Только не торопитесь с перестройкой основания.": [
+    "Good. Just take your time rebuilding your foundation.",
+    "很好。重塑根基时别着急。"
+  ],
+  "Здесь. Здесь. И особенно здесь.": [
+    "Here. Here. And especially here.",
+    "这里。这里。尤其是这里。"
+  ],
+  "Обратите внимание на распределение ци между этими участками.": [
+    "Pay attention to how the qi is distributed between these points.",
+    "注意这几处之间的气如何分配。"
+  ],
+  "ВО6 → ВО5 → ВО4 → ВО3 → ВО2 → ВО1.": [
+    "FE6 → FE5 → FE4 → FE3 → FE2 → FE1.",
+    "筑基六层 → 五层 → 四层 → 三层 → 二层 → 一层。"
+  ],
+  "Квази-ВО1.": [
+    "Quasi-FE1.",
+    "准筑基一层。"
+  ],
+  "Почти получилось. Немного не хватает ци.": [
+    "Almost there. You’re a little short on qi.",
+    "快成了。还差一点气。"
+  ],
+  "Держи, внученька.": [
+    "Here, sweetheart.",
+    "拿着，乖孙女。"
+  ],
+  "Не пытайтесь поглотить всё сразу. Сначала завершите формирование основания.": [
+    "Don’t try to absorb it all at once. Finish forming your foundation first.",
+    "别想一口气全部吸收。先把根基筑好。"
+  ],
+  "Внучка Удана. Возведение Основания — первая ступень. Новый Метод.": [
+    "Wudang’s Granddaughter. Foundation Establishment, first rank. New Method.",
+    "武当掌门孙女。筑基一层。新法。"
+  ],
+  "Ступень пока очень нестабильная. Но это быстро поправимо.": [
+    "Your rank is still very unstable. But that’s easily fixed.",
+    "境界还很不稳。不过很快就能解决。"
+  ],
+  "Для первого раза весьма хорошо.": [
+    "Very good for a first try.",
+    "第一次就这样，很不错了。"
+  ],
+  "Так вот какой она должна быть...": [
+    "So this is how it’s supposed to feel…",
+    "原来应该是这样的……"
+  ],
+  "Можно воспользоваться вашим тренировочным двором?": [
+    "May I use your training yard?",
+    "能借用一下你们的练武场吗？"
+  ],
+  "Разумеется.": [
+    "Of course.",
+    "当然。"
+  ],
+  "Подойди сюда!": [
+    "Come over here!",
+    "过来一下！"
+  ],
+  "Да, наставница?": [
+    "Yes, Master?",
+    "是，师父？"
+  ],
+  "Давай немного поспаррингуем.": [
+    "Let’s spar for a bit.",
+    "来，咱们切磋一下。"
+  ],
+  "Только в этот раз бей в полную силу.": [
+    "Only this time, strike with all your strength.",
+    "不过这一次，要使出全力。"
+  ],
+  "А вы уверены?..": [
+    "Are you sure…?",
+    "您确定吗……？"
+  ],
+  "Абсолютно.": [
+    "Absolutely.",
+    "当然确定。"
+  ],
+  "Внутренний ученик Удана — ВО1.": [
+    "Wudang inner disciple — FE1.",
+    "武当内门弟子，筑基一层。"
+  ],
+  "Внучка Удана — ВО1.": [
+    "Wudang’s Granddaughter — FE1.",
+    "武当掌门孙女，筑基一层。"
+  ],
+  "Опять слишком рано направляешь ци в плечо.": [
+    "You’re sending qi to your shoulder too early again.",
+    "你又太早把气送到肩上了。"
+  ],
+  "И при столкновении теряешь концентрацию.": [
+    "And you lose focus when the blades meet.",
+    "还有，双剑相交时你就分心了。"
+  ],
+  "Вот, смотри.": [
+    "Here, watch.",
+    "看好了。"
+  ],
+  "Прости! Ты в порядке?": [
+    "Sorry! Are you all right?",
+    "对不起！你没事吧？"
+  ],
+  "Наставница, это было потрясающе!": [
+    "Master, that was incredible!",
+    "师父，太厉害了！"
+  ],
+  "Похоже, теперь сдерживаться придётся мне.": [
+    "Looks like I’m the one who’ll have to hold back now.",
+    "看来以后得收着点的是我了。"
+  ],
+  "Финансовый отдел Удана": [
+    "Wudang Finance Department",
+    "武当财务堂"
+  ],
+  "Главный Финансист. Руководитель финансового отдела Удана.": [
+    "Chief Treasurer. Head of Wudang’s Finance Department.",
+    "大账房。武当财务堂主管。"
+  ],
+  "Необходимо выделить четыре тысячи восемьсот серебряных монет на обучение внученьки.": [
+    "We’ll need to allocate four thousand eight hundred silver coins for my granddaughter’s tuition.",
+    "要拨四千八百枚银币，给我孙女交学费。"
+  ],
+  "На какой срок?": [
+    "For how long?",
+    "学多久？"
+  ],
+  "Десять лет.": [
+    "Ten years.",
+    "十年。"
+  ],
+  "Индивидуальное обучение — 4800.": [
+    "Private tuition — 4,800.",
+    "单独授课 — 4800。"
+  ],
+  "Хорошо. Что-нибудь ещё?": [
+    "Very well. Anything else?",
+    "好。还有吗？"
+  ],
+  "4800 СЕРЕБРЯНЫХ МОНЕТ!": [
+    "4,800 SILVER COINS!",
+    "四千八百枚银币！"
+  ],
+  "Ещё пять тысяч на материалы для культивации.": [
+    "Another five thousand for cultivation supplies.",
+    "修炼物资再拨五千。"
+  ],
+  "Хочу довести внученьку до десятой ступени Возведения Основания.": [
+    "I want to get her to the tenth rank of Foundation Establishment.",
+    "我想让乖孙女修到筑基十层。"
+  ],
+  "До десятой, значит...": [
+    "The tenth, then…",
+    "到十层，是吧……"
+  ],
+  "Материалы для культивации — 5000.": [
+    "Cultivation supplies — 5,000.",
+    "修炼物资 — 5000。"
+  ],
+  "А затем следует подготовить материалы для прорыва к Золотому Ядру.": [
+    "Then we should prepare the materials for her breakthrough to the Golden Core stage.",
+    "然后就该准备突破金丹期的材料了。"
+  ],
+  "К Золотому Ядру?": [
+    "Golden Core?",
+    "金丹期？"
+  ],
+  "Предварительно заложи ещё пятьдесят тысяч серебряных монет.": [
+    "Set aside another fifty thousand silver coins for now.",
+    "暂时再预留五万枚银币吧。"
+  ],
+  "ЩЁЛК!": [
+    "CLACK!",
+    "啪嗒！"
+  ],
+  "Вы действительно уверены, что она сможет сформировать Золотое Ядро?": [
+    "Are you really sure she can form a Golden Core?",
+    "您真有把握她能结成金丹？"
+  ],
+  "Пока нет.": [
+    "Not yet.",
+    "还没有。"
+  ],
+  "Новый Метод показал превосходные результаты на стадии Возведения Основания. Но что будет дальше, ещё предстоит выяснить.": [
+    "The New Method has yielded excellent results at Foundation Establishment. What comes next remains to be seen.",
+    "新法在筑基期的效果极好。往后如何，还得再看。"
+  ],
+  "Но лучше заранее подготовиться к такой возможности.": [
+    "But we’d best prepare for the possibility in advance.",
+    "不过，有这个可能就该早做准备。"
+  ],
+  "Прорыв к Золотому Ядру — 50 000.": [
+    "Golden Core breakthrough — 50,000.",
+    "突破金丹 — 50 000。"
+  ],
+  "Предварительно.": [
+    "Provisional.",
+    "暂定。"
+  ],
+  "У нас уже больше трёхсот мастеров Золотого Ядра...": [
+    "We already have more than three hundred Golden Core masters…",
+    "咱们已经有三百多位金丹高手了……"
+  ],
+  "Удан. Более 300 мастеров Золотого Ядра.": [
+    "Wudang. Over 300 Golden Core masters.",
+    "武当。三百多位金丹高手。"
+  ],
+  "Материалы для культивации, пилюли, лекарственные растения, содержание тренировочных помещений...": [
+    "Cultivation supplies, pills, medicinal herbs, upkeep of the training halls…",
+    "修炼物资、丹药、草药、练功房的维护……"
+  ],
+  "И каждому ведь нужно продолжать развиваться! Никто не хочет останавливаться на достигнутой ступени!": [
+    "And every last one of them needs to keep advancing! Nobody wants to stop at their current rank!",
+    "还人人都要继续精进！谁也不想停在现有的境界上！"
+  ],
+  "Хотя всё это ещё мелочи.": [
+    "Although that’s all small change.",
+    "不过，这些都是小钱。"
+  ],
+  "Просто объедки по сравнению с тем, сколько денег пожирают эти монстры на стадии Зарождающейся Души!": [
+    "Mere crumbs compared with how much money those monsters at the Nascent Soul stage devour!",
+    "跟元婴期那些怪物吞掉的钱比起来，这点连零头都算不上！"
+  ],
+  "Ты сейчас про меня?": [
+    "Are you talking about me?",
+    "你在说我吗？"
+  ],
+  "А про кого же ещё?": [
+    "Who else would I be talking about?",
+    "不说您还说谁？"
+  ],
+  "Один только ваш годовой расход на культивацию чего стоит!": [
+    "Just look at what you alone spend on cultivation in a year!",
+    "光您一个人一年修炼就要花多少钱！"
+  ],
+  "Ну, зато секта находится под надёжной защитой.": [
+    "Well, at least the sect is in safe hands.",
+    "好歹宗门有了可靠的保障嘛。"
+  ],
+  "Знаю я, знаю...": [
+    "I know, I know…",
+    "知道，知道……"
+  ],
+  "Назначение Серебряные монеты": [
+    "Purpose   Silver coins",
+    "用途   银币"
+  ],
+  "Обучение 4800": [
+    "Tuition   4,800",
+    "学费   4800"
+  ],
+  "Материалы до ВО10 5000": [
+    "Supplies to FE10   5,000",
+    "至筑基十层的物资   5000"
+  ],
+  "Резерв на прорыв к ЗЯ 50 000": [
+    "Golden Core reserve   50,000",
+    "突破金丹预留   50 000"
+  ],
+  "Всего 59 800": [
+    "Total   59,800",
+    "合计   59 800"
+  ],
+  "Месяц спустя.": [
+    "One month later.",
+    "一个月后。"
+  ],
+  "Дракончик. 19 лет. Возведение Основания — седьмая ступень. Главный сын клана Солнца. Кулачный боец.": [
+    "Little Dragon. Age 19. Foundation Establishment, seventh rank. First son of the Sun Clan. Fist fighter.",
+    "小龙。十九岁。筑基七层。太阳氏族嫡长子。拳修。"
+  ],
+  "Здравствуйте!": [
+    "Hello!",
+    "你好！"
+  ],
+  "Это правда, что у вас тут все девушки удивительно сильные?": [
+    "Is it true that all the girls here are incredibly strong?",
+    "听说你们这里的姑娘个个都强得惊人，是真的吗？"
+  ],
+  "ГЛАВА 8 / НАСТОЯЩАЯ СИЛА": [
+    "CHAPTER 8   /   TRUE STRENGTH",
+    "第八话　真正的力量"
+  ],
+  "ГЛАВА 9 / РАСХОДЫ ВЕЛИКОЙ СЕКТЫ": [
+    "CHAPTER 9   /   THE COST OF A GREAT SECT",
+    "第九话　大宗门的开销"
   ]
 }

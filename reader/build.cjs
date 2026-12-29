@@ -1,10 +1,11 @@
 const fs=require('fs'), sharp=require('sharp'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
 const {items,pages}=require('./items.cjs'),tr=require('./translations.json'),crypto=require('crypto')
-if(pages.length!==475||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
+if(pages.length!==582||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
 for(const [f,w] of Object.entries({s:'Medium',b:'Heavy',h:'HeavyItalic',i:'MediumItalic',r:'Medium'}))
  GlobalFonts.registerFromPath((process.env.FIRA_DIR||'/usr/share/fonts/opentype/fira')+'/FiraSansCondensed-'+w+'.otf','Letter'+f)
 const light='#fff9e6',gold='#ffda87',ink='#17232b',jade='#104e55'
 function pc(l){
+ if(l.slots)return l
  const [left,top,width,h]=l.b,n=l.name
  const heavy=!n.includes(' · ')||l.z>=47||(!l.chapter&&l.id>=376)
  let col=n.includes('мысль')||n==='Финал'?jade:ink
@@ -22,7 +23,7 @@ function letter(ctx,src,t,zh){
  const l=src.b?pc(src):src
  const {x,w,f,col,m,stroke,d}=l
  const y=m?(l.y+l.end)/2:l.y
- const vertical=l.name==='Знамя', count=l.t.split('\n').length
+ const vertical=l.name==='Знамя', count=l.slots||l.t.split('\n').length
  const maxH=count*1.21*l.z
  let z=zh?Math.round(l.z*.95):l.z,lines
  ctx.save()

@@ -88,6 +88,14 @@
    const left=split.find(g=>g.cut<w/2),right=split.find(g=>g.cut>w/2)
    if (left && right) return [left.cut,right.cut,w]
   }
+  if (clicks===4) {
+   // Four hyphenated clacks, or four two-character Chinese words.
+   const pitch=w/(lang===2?8.5:4)
+   return [1,2,3].map(n=>{
+    const x=n*pitch*(lang===2?2:1)
+    return gaps.reduce((cut,g)=>Math.abs(g.cut-x)<Math.abs(cut-x)?g.cut:cut,w)
+   }).concat(w)
+  }
   if (clicks===1) return [w]
   cuts.push(w)
   return cuts
@@ -122,7 +130,14 @@
    ctx.drawImage(blank,0,0)
    ctx.globalCompositeOperation = 'source-over'
    for (const item of items) {
-    const clicks=['4.10','7.49'].includes(f.key)?3:f.key==='4.69'?1:0
+    const clack=f.key==='8.27' && item===items[0]
+    // Keep the dots of Ё attached to the four words below them.
+    if (clack && item.rows.length===2 && item.rows[0][3]-item.rows[0][1]<12) {
+     const [dots,row]=item.rows
+     item.rows=[[row[0],dots[1],row[2],row[3]]]
+    }
+    if (clack || f.key==='8.39' && item===items[0]) item.kind='story'
+    const clicks=clack?4:['4.10','7.49'].includes(f.key)?3:f.key==='4.69'?1:0
     item.cuts = item.rows.map(row=>stops(ctx,row,lang,clicks))
     item.count = item.cuts.reduce((n,row)=>n+row.length,0)
    }
@@ -254,11 +269,18 @@
    if (key==='5.72' && g.kind==='story' && g.y>500) delay+=750
    if (key==='2.43') delay+=order*55
    if (key==='2.58') delay+=320
+   if (key==='8.27') delay=order===1?25:630
+   if (key==='8.39' && order>1) delay=1650
+   if (key==='9.32') delay=90+(order-1)*245
+   if (key==='9.15') delay=25
    if (g.kind==='end') {
     if (panel.speaking || items.some(other=>other!==g && other.y<g.y && !other.done && visible(f,{y:other.y,height:20}))) continue
     delay=420
    }
-   const duration=key==='2.58'?1600:g.kind==='story'?950:g.kind==='impact'?100:240
+   let duration=g.kind==='story'?950:g.kind==='impact'?100:240
+   if (key==='2.58') duration=1600
+   if (key==='8.27' && g.kind==='story') duration=580
+   if (key==='8.39' && g.kind==='story') duration=1550
    start(f,g,delay+(panel.ready?0:130),duration)
   }
  }
