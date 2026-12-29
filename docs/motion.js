@@ -144,6 +144,7 @@
  let turn
  function cancelTurn() {
   clearTimeout(turn?.timer)
+  turn?.cancel?.()
   turn?.source?.stop()
   turn?.accent?.remove()
   turn = null
@@ -173,8 +174,13 @@
   next.timer = setTimeout(async () => {
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
-   // Never hold the next balloon hostage to a stalled voice download.
-   const data = audio && await Promise.race([audio,new Promise(resolve=>setTimeout(resolve,1200))])
+   // Text starts on schedule even on slow mobile networks. Scrolling away
+   // cancels the wait, but leaves the shared chapter download available.
+   const data = audio && await Promise.race([audio, new Promise(resolve => {
+    next.timeout = setTimeout(resolve, 12000)
+    next.cancel = resolve
+   })])
+   clearTimeout(next.timeout)
    if (turn !== next) return
    if (!visible(panel.figure, line)) return dialogue()
    panel.done.add(line)
@@ -348,7 +354,10 @@
  button.onclick = () => {
   muted = !muted && running()
   localStorage.schoolMuted = muted ? '1' : '0'
-  if (muted) stopCues()
+  if (muted) {
+   turn?.cancel?.()
+   stopCues()
+  }
   else if (current) {
    cancelTurn()
    current.played = false

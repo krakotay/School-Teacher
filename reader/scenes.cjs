@@ -1,6 +1,6 @@
 const clips=require('./voices.json')
 const roles={
- T:'master',S:'seller',V:'seller',G:'rebel',A:'mum',M:'master',
+ T:'master',N:'master',S:'seller',V:'seller',G:'rebel',A:'mum',M:'master',
  'Учитель':'master','Мать Хулиганки':'mum','Хулиганка':'rebel','Слабачка':'shy',
  'Классрук':'mentor','Внучка Удана':'sword','Женский голос':'sword',
  'Девочка':'runner','Староста':'captain','Распорядитель':'judge','Ученик':'pupil','Ученики':'pupil',
@@ -34,15 +34,15 @@ function dialogue(layer,ch,k){
  const {name='',role,t,x,y,end,w,b,z}=layer
  const [speaker,kind]=name.split(' · ')
  if(!role&&!/^(речь|за кадром|мысль|шёпот)/.test(kind))return
- if(role==='N'||speaker==='Автор')return
- const quiet=role==='M'||/^(мысль|шёпот)/.test(kind)
+ if(speaker==='Автор')return
+ const quiet=role==='N'||role==='M'||/^(мысль|шёпот)/.test(kind)
  const cx=b?b[0]+b[2]/2:x,cy=b?b[1]+b[3]/2:(y+end)/2
  // Leave space for the balloon outline, its tail and translated text.
  const side=cx>400?-1:1
  const edge=Math.round(cx+side*(b?b[2]/2+75:w/2+32))
  return {
   cx:Math.round(cx),height:Math.ceil(b?b[3]:end-y+z),
-  x:Math.max(44,Math.min(756,edge)),y:Math.round(cy),side,
+  x:role==='N'?undefined:Math.max(44,Math.min(756,edge)),y:Math.round(cy),side,
   voice:ch==='02'&&k==='061'?'rebel':roles[role||speaker],
   tone:quiet?'soft':t.includes('?')?'ask':t.includes('!')?'loud':'say'
  }

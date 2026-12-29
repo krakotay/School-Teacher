@@ -1,8 +1,9 @@
 const fs=require('fs'),sharp=require('sharp'),d=require('./work/cache.json')
 ;(async()=>{
-let md='# Указатель кадров\n\n| Кадр сценария | Файл PhotoCraft | Текст |\n|---|---|---|\n'
+let md='# Указатель кадров\n\n| Кадр сценария | Исходник | Текст |\n|---|---|---|\n'
 for(let k of Object.keys(d).sort()){
- let m=d[k];md+='| '+m.frame+' | ['+k+'.pcraft](pages/'+k+'.pcraft) | '+(m.texts.map(t=>t.name+' — '+t.text).join('<br>')||'Без текста')+' |\n'
+ const link=require('./src/stages.json')[+k]?'['+k+' · Сцена](src/stages.json)':'['+k+'.pcraft](pages/'+k+'.pcraft)'
+ let m=d[k];md+='| '+m.frame+' | '+link+' | '+(m.texts.map(t=>t.name+' — '+t.text).join('<br>')||'Без текста')+' |\n'
 }
 fs.writeFileSync('INDEX.md',md)
 let a=[]

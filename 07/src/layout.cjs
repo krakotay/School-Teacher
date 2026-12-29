@@ -31,21 +31,29 @@ function plan(v,n){
  return {...v,say,thought,z,lines,w,h:lh*lines.length+(say?60:52),lh,emph}
 }
 async function create(pc,n,key){
- const [num,j]=L.art[n]
- const solo=num===0,tall=num===14
- const src=sharp(solo?'art/echo'+j+'.png':'art/'+num+'.png')
- const {width:W,height:H}=await src.metadata()
- const cols=solo?[0,W]:tall?[0,508,1008,W]:[0,510,W]
- const rows=solo||tall?[0,H]:[0,511,num===1?1053:1023,H]
- const col=solo?0:j%(cols.length-1), row=solo?0:Math.floor(j/(cols.length-1))
- const [l,t,r,b]=L.crop[n]||[9,9,9,9]
- const left=cols[col]+l,topEdge=rows[row]+t
- const width=cols[col+1]-r-left,artHeight=rows[row+1]-b-topEdge
- src.extract({left,top:topEdge,width,height:artHeight})
+ const stage=require('./stages.json')[n]
+ let ratio,src,solo
+ if(stage){
+  ratio=stage.ratio||1
+ }else{
+  const [num,j]=L.art[n]
+  solo=num===0
+  const tall=num===14
+  src=sharp(solo?'art/echo'+j+'.png':'art/'+num+'.png')
+  const {width:W,height:H}=await src.metadata()
+  const cols=solo?[0,W]:tall?[0,508,1008,W]:[0,510,W]
+  const rows=solo||tall?[0,H]:[0,511,num===1?1053:1023,H]
+  const col=solo?0:j%(cols.length-1), row=solo?0:Math.floor(j/(cols.length-1))
+  const [l,t,r,b]=L.crop[n]||[9,9,9,9]
+  const left=cols[col]+l,topEdge=rows[row]+t
+  const width=cols[col+1]-r-left,artHeight=rows[row+1]-b-topEdge
+  src.extract({left,top:topEdge,width,height:artHeight})
+  ratio=artHeight/width
+ }
  let lines=script(n).map(v=>plan(v,n)),down=L.below.includes(n)&&lines.length===1
  let above=down?null:lines[0],below=down?lines[0]:lines[1],gap=53
  let y=45+(above?above.h+gap:0),foot=(below?below.h+gap:0)+(n===1?260:n===84?106:53)
- let ratio=artHeight/width,w=Math.min(L.width[n]||730,Math.floor((1280-y-foot)/ratio)),h=Math.round(w*ratio),x=Math.floor((800-w)/2),height=y+h+foot
+ let w=Math.min(L.width[n]||730,Math.floor((1280-y-foot)/ratio)),h=Math.round(w*ratio),x=Math.floor((800-w)/2),height=y+h+foot
  if(w<360)throw Error('Insufficient space '+n+' '+w)
  const {call,cmd}=pc
  await call('doc.new',{name:'Глава 7 · '+key,width:800,height,resolution:72,background:'white'})
@@ -57,12 +65,12 @@ async function create(pc,n,key){
  await cmd('layer.renameLayer',{name})
  fs.unlinkSync(path)
  }
- const art=await src.resize(w,h).png().toBuffer()
  async function artwork(name,input,dx=0,dy=0){
   await add(name,await sharp({create:{width:800,height,channels:4,background:'#00000000'}})
     .composite([{input,left:x+dx,top:y+dy}]).png().toBuffer())
  }
- await artwork(solo?'Воспоминание':'Рисунок',art)
+ if(stage)await require('../../reader/stage.cjs').render(stage,w,h,artwork)
+ else await artwork(solo?'Воспоминание':'Рисунок',await src.resize(w,h).png().toBuffer())
  function layer(){let c=createCanvas(800,height),g=c.getContext('2d');g.lineJoin='round';g.lineCap='round';return g}
  function box(g,x,y,w,h,fill,stroke=null,r=0,d=3.5){
  g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()
@@ -105,6 +113,6 @@ async function create(pc,n,key){
  let [a,b,c,d]=await type(s.role+' · '+s.kind+' '+(k+1),s.lines.join('\n'),cx,base,s.z,s.emph?800:500,s.thought?jade:ink,s.lh)
  if(a<X+16||c>X+s.w-16||b<Y+9||d>Y+s.h-9)throw Error('Text too close '+key+' '+[a,b,c,d,X,Y,s.w,s.h])
  }
- await call('doc.save',{path:'pages/'+key+'.pcraft'})
+ await call('doc.save',{path:(stage?'work/':'pages/')+key+'.pcraft'})
 }
 module.exports={create,frame,script}

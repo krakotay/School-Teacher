@@ -2,16 +2,17 @@ require("fs").mkdirSync("work",{recursive:true}); require("fs").mkdirSync("relea
 const fs=require('fs'),sharp=require('sharp'),{PDFDocument}=require('pdf-lib'),crypto=require('crypto')
 const {frame,create,script}=require('./src/layout.cjs')
 const args=process.argv.slice(2),edit=args.includes('--redraw'),init=args.includes('--init'),check=args.includes('--check'),indices=args.filter(x=>/^\d+$/.test(x)).map(Number)
+const stages=require('./src/stages.json')
 const order=Array.from({length:require("./src/layout.json").frames.length},(_,i)=>i+1)
 const z=n=>String(n).padStart(3,'0'),hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const file='work/cache.json',cache=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}
 const pc=require('./src/pc.cjs')()
 async function build(){
  for(const [j,n] of order.entries()){
- let id=j+1,key=z(id),doc='pages/'+key+'.pcraft',path='work/'+key+'.png'
+ let id=j+1,key=z(id),doc=(stages[n]?'work/':'pages/')+key+'.pcraft',path='work/'+key+'.png'
  if(indices.length&&!indices.includes(id))continue
  if(edit&&!indices.length)throw Error('Use --redraw with page numbers')
- if(edit||init&&!fs.existsSync(doc)){
+ if(stages[n]||edit||init&&!fs.existsSync(doc)){
  console.log('Create',key,frame(n))
  await create(pc,n,key)
  await pc.call('doc.close')

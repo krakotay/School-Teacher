@@ -44,6 +44,18 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.evaluate(()=>jump(2))
  await p.waitForFunction(()=>clips.length===1)
  assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.3.1'].clips.ru)
+ // Narration uses the same visible text and playback cue as an ordinary line.
+ for (const [ch,frames] of [[1,[15,18,19,20,21]],[2,[3,4,8,11,12,13,14,15,16,17,40]]]) {
+  for (const frame of frames) {
+   const line=await p.evaluate(([ch,frame])=>readerScenes[ch-1][frame-1].lines[0],[ch,frame])
+   assert.equal(line.voice,'master')
+   assert.equal(line.tone,'soft')
+   assert.deepEqual(line.clips[0],takes[ch+'.'+frame+'.1'].clips.ru)
+  }
+ }
+ await p.evaluate(()=>{clips.length=lengths.length=0;jump(14)})
+ await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['1.15.1'].clips.ru)
  await p.click('#music')
  await p.waitForFunction(()=>clips.includes('music'))
  await p.click('#sound')
@@ -109,6 +121,20 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>clips),[firstOffset])
  await p.waitForFunction(()=>clips.length===2)
  assert.deepEqual(await p.evaluate(()=>clips),[firstOffset,secondOffset])
+ // A slow download must not silently discard a still-visible flashback.
+ await p.setViewportSize({width:390,height:844})
+ await p.evaluate(()=>{
+  const original=window.fetch
+  window.fetch=async (...args)=>{
+   if(args[0]==='voices/master-2-en.mp3')await new Promise(resolve=>setTimeout(resolve,1800))
+   return original(...args)
+  }
+  clips.length=lengths.length=0
+  openChapter(1,2)
+ })
+ await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['2.3.1'].clips.en)
+ await p.setViewportSize({width:1200,height:840})
  // Delay the first voice download, skip the panel and let it finish offscreen.
  await p.evaluate(()=>{
   const original=window.fetch

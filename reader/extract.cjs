@@ -3,9 +3,17 @@ const fs=require('fs'),pc=require('../03/src/pc.cjs')()
 for(const ch of process.argv.length>2?process.argv.slice(2):['03','04','05','06','07']){
  const dest='reader/work/'+ch
  fs.mkdirSync(dest,{recursive:true})
- for(const f of fs.readdirSync(ch+'/pages').filter(x=>x.endsWith('.pcraft')).sort()){
+ const files=fs.readdirSync(ch+'/pages').filter(x=>x.endsWith('.pcraft')).map(f=>ch+'/pages/'+f)
+ const stages=ch+'/src/stages.json'
+ if(fs.existsSync(stages)){
+  const ids=Object.keys(JSON.parse(fs.readFileSync(stages)))
+  require('node:child_process').execFileSync(process.execPath,['build.cjs',...ids],{cwd:ch,stdio:'inherit'})
+  for(const id of ids)files.push(ch+'/work/'+id.padStart(3,'0')+'.pcraft')
+ }
+ for(const path of files){
+ const f=require('node:path').basename(path)
  const k=dest+'/'+f.slice(0,3)
- await pc.call('doc.open',{path:ch+'/pages/'+f})
+ await pc.call('doc.open',{path})
  const {layers,height}=await pc.call('doc.inspect')
  const items=layers.reverse().filter(l=>l.kind==='Type'&&l.visible)
  await pc.call('doc.save',{path:k+'-ru.png'})
