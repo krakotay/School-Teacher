@@ -24,10 +24,10 @@ async function publish(ch){
   const k=String(i+1).padStart(3,'0')
   const jpg=await sharp(work+'/'+k+'-ru.png').jpeg({quality:91,chromaSubsampling:'4:4:4'}).toBuffer()
   const pic=await pdf.embedJpg(jpg)
-  const size=pic.scale(.6)
+  const size=pic.scale(480/pic.width)
   pdf.addPage([size.width,size.height]).drawImage(pic,{x:0,y:0,...size})
   const alt=lines.map(l=>l.role+' · '+l.text).join(' ').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
-  html+='<img id="p'+k+'" alt="'+alt+'" width="800" height="'+pic.height+'" src="data:image/jpeg;base64,'+jpg.toString('base64')+'">'
+  html+='<img id="p'+k+'" alt="'+alt+'" width="'+pic.width+'" height="'+pic.height+'" src="data:image/jpeg;base64,'+jpg.toString('base64')+'">'
   fs.writeFileSync(work+'/'+k+'.jpg',jpg)
   files.push(k+'.jpg')
  }

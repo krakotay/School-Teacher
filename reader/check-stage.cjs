@@ -14,3 +14,13 @@ assert.equal(far.feet-800*camera.horizon,(teacher.feet-800*camera.horizon)/2)
 assert.throws(()=>point({...cast[0],z:0}))
 assert.throws(()=>point({...cast[0],name:'?'}))
 console.log('Cast heights and projection passed')
+
+const reception = require('../08/src/reception.json')
+const {width,height} = require('../08/src/layout.json').frames[4]
+const seated = reception.cast.filter(a=>a.croppedFeet)
+assert.equal(seated.length,2)
+for(const a of seated){
+ const p = project(reception.camera,a,width,height)
+ assert.ok(p.top+p.scale*a.crop[3]>=height,'Visible cut at the knees of '+a.name)
+ assert.throws(()=>project(reception.camera,{...a,croppedFeet:false},width,height))
+}

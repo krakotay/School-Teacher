@@ -1,0 +1,8 @@
+{
+  "background": {"file":"08/art/reception/yard.webp","crop":[0,0,1254,1254],"blur":2.2},
+  "foreground": [
+    {"name":"Учитель","file":"08/art/reception/brows.webp","x":0.505,"y":0.134,"width":0.6},
+    {"name":"Настоятель Удана","file":"08/art/reception/laugh.webp","x":0.885,"y":0.025,"width":0.77},
+    {"name":"Классрук","file":"08/art/reception/delight.webp","x":0.126,"y":0.235,"width":0.57}
+  ]
+}

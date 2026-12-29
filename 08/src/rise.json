@@ -1,0 +1,7 @@
+{
+  "background": {"file":"08/art/reception/hall.webp","crop":[250,210,1004,1004],"blur":2.2},
+  "foreground": [
+    {"name":"Классрук","file":"08/art/reception/shock.webp","x":0.203,"y":0.02,"width":0.69},
+    {"name":"Учитель","file":"08/art/reception/rise.webp","x":0.89,"y":0.18,"width":0.76}
+  ]
+}

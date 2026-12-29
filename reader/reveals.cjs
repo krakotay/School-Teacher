@@ -1,9 +1,8 @@
 // Derive masks from the actual typeset pixels. This also handles perspective,
 // revised Russian layouts and vertical Chinese without shipping browser fonts.
 const sharp=require('sharp')
-const width=800
 
-function bands(base,paint,height){
+function bands(base,paint,height,width){
  const rows=[]
  for(let y=0;y<height;y++){
   let left=width,right=0
@@ -51,26 +50,27 @@ function cues(page,scene){
 function nearest(groups,y){
  return groups.reduce((a,b)=>Math.abs(a.y-y)<=Math.abs(b.y-y)?a:b)
 }
-function assign(groups,rects,field){
+function assign(groups,rects,field,scale){
  for(const [x,y,r,b] of rects){
-  const group=nearest(groups,(y+b)/2)
-  const box=[Math.max(0,x-3),y,Math.min(width,r+3),b]
+  const group=nearest(groups,(y+b)/(2*scale))
+  const box=[Math.max(0,x-3),y,Math.min(800*scale,r+3),b]
   group.rows[field].push(box)
  }
 }
-async function pixels(input,height){
+async function pixels(input,height,width){
  return sharp(input).extract({left:0,top:0,width,height}).flatten({background:'white'}).removeAlpha().raw().toBuffer()
 }
 module.exports=async function reveals(page,scene,translations,height,encode){
  const file=page.dir+'/'+page.k
+ const scale=scene.scale||1,width=800*scale
  const blank=file+'.png'
  const groups=cues(page,scene)
  for(const g of groups)g.rows=[[],[],[]]
- const empty=await pixels(blank,height)
+ const empty=await pixels(blank,height,width)
  const [paper]=await encode(blank)
  for(const [lang,input] of [file+'-ru.png',...translations].entries()){
-  const rows=bands(empty,await pixels(input,height),height)
-  assign(groups,rows,lang)
+  const rows=bands(empty,await pixels(input,height,width),height,width)
+  assign(groups,rows,lang,scale)
  }
  // A projected label can share all its scanlines with an adjacent label.
  // Never silently coalesce two different speakers.

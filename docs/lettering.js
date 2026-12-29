@@ -106,7 +106,7 @@
   const {paper,groups} = scene.reveal
   const canvas = document.createElement('canvas')
   canvas.className = 'lettering'
-  canvas.width = 800
+  canvas.width = printed.naturalWidth
   canvas.height = printed.naturalHeight
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -223,8 +223,8 @@
   for (const g of view.items) {
    if (g.done || !g.factor) continue
    const first=g.rows[0][1], last=g.rows.at(-1)[3]
-   const y=box.top+first*box.width/800
-   const fraction=(y+(last-first)*box.width/1600-top)/(bottom-top)
+   const y=box.top+first*box.width/view.canvas.width
+   const fraction=(y+(last-first)*box.width/(2*view.canvas.width)-top)/(bottom-top)
    // Full text in the top tenth; original tempo below 56%.
    const factor=y<=top?0:Math.max(0,(fraction-.10)/.46)
    g.factor=Math.min(factor,g.factor)
@@ -257,7 +257,8 @@
   for (const g of items) {
    if (g.start!=null) continue
    const first=g.rows[0],last=g.rows.at(-1)
-   const pos={cx:(first[0]+first[2])/2,y:(first[1]+last[3])/2,height:last[3]-first[1]}
+   const scale=panel.scene.scale||1
+   const pos={cx:(first[0]+first[2])/(2*scale),y:(first[1]+last[3])/(2*scale),height:(last[3]-first[1])/scale}
    if (!panel.ready && g.factor===1) continue
    if (g.voice>=0) continue
    if (g.kind==='impact' ? panel.actionAt==null : !visible(f,pos)) continue

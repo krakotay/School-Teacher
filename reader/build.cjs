@@ -60,7 +60,7 @@ async function encode(src){
   fs.writeFileSync(images+'/'+name+'.jpg',data)
   await sharp(data).resize(144).webp({quality:55}).toFile(images+'/'+name+'.webp')
  }
- return [name,info.height,data.length]
+ return [name,info.height,data.length,info.width]
 }
 const scenes=require('./scenes.cjs')(pages)
 const reveals=require('./reveals.cjs')
@@ -70,18 +70,24 @@ async function page(panel){
  const src=dir+'/'+k
  const ru=await encode(+ch<=2?ch+'/pages/'+k+'.jpg':src+'-ru.png')
  const a=[ru]
+ // Scene positions and page heights use the reader's 800-unit grid.
+ const scale=ru[3]/800,scene=scenes[ch-1][k-1]
+ if(!Number.isInteger(scale)||ru[1]%scale)throw Error('Invalid image scale '+src)
+ if(scale>1)scene.scale=scale
+ ru[1]/=scale
  if(!layers.length)return [ru,ru,ru]
  const im=await loadImage(src+'.png')
- if(ru[1]!==im.height)throw Error(src)
+ if(ru[1]*scale!==im.height||ru[3]!==im.width)throw Error(src)
  for(let i=0;i<2;i++){
-  const c=createCanvas(800,im.height),ctx=c.getContext('2d')
+  const c=createCanvas(im.width,im.height),ctx=c.getContext('2d')
   ctx.drawImage(im,0,0)
+  ctx.scale(scale,scale)
   for(const l of layers)letter(ctx,l,tr[items[l.id]][i],i===1)
   const png=c.toBuffer('image/png')
   translations.push(png)
   a.push(await encode(png))
  }
- await reveals(panel,scenes[ch-1][k-1],translations,im.height,encode)
+ await reveals(panel,scene,translations,im.height,encode)
  return a
 }
 ;(async()=>{

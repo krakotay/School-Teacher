@@ -1,9 +1,9 @@
 {
-  "background": {"file":"09/art/4.webp","crop":[733,1093,344,344]},
+  "background": {"file":"08/art/reception/yard.webp","crop":[0,0,1254,1254]},
   "sheet": "07/art/courtyard-cast.webp",
   "camera": {"eye":125,"horizon":0.39,"focal":1.72},
   "cast": [
-    {"name":"Классрук","crop":[55,45,350,842],"pivot":252,"sole":876,"crown":138,"x":-77,"z":409},
+    {"name":"Классрук","file":"08/art/reception/mentor.webp","crop":[0,0,1024,1536],"pivot":520,"sole":1524,"crown":64,"x":-73,"z":409},
     {"name":"Учитель","crop":[920,0,375,887],"pivot":1090,"sole":876,"crown":72,"x":-15,"z":423},
     {"name":"Настоятель Удана","file":"08/art/cast.webp","crop":[0,0,554,1024],"pivot":267,"sole":1015,"crown":32,"x":58,"z":419}
   ]

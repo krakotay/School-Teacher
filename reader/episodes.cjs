@@ -14,7 +14,7 @@ const aliases={
  tea:['08/art/inserts.webp',6,6,619,610],duel:['08/art/inserts.webp',638,6,617,610],
  town:['08/art/inserts.webp',6,630,619,606],grin:['08/art/inserts.webp',638,630,617,606],
  past:['06/art/edits/029.png'],pain:['06/art/5.png',520,8,496,496],
- shock:[8,26],sum:[8,28],block:[8,58],blast:[8,63]
+ sum:[8,28],block:[8,58],blast:[8,63]
 }
 function source(ch,id){
  if(typeof id==='string'){
@@ -25,9 +25,10 @@ function source(ch,id){
  return ['0'+ch+'/art/'+(1+Math.floor(n/12))+'.webp',n%3*362+6,Math.floor(n%12/3)*362+6,350-offset,350]
 }
 const images=new Map()
-async function draw(g,ch,id,x,y,w,h){
- if(id==='hero'||id==='visitors'){
-  await stage.render(require('../0'+ch+'/src/'+id+'.json'),w,h,async(_,png)=>g.drawImage(await loadImage(png),x,y))
+async function draw(g,ch,id,x,y,w,h,scale=1){
+ if(id.stage||id==='hero'||id==='visitors'){
+  const scene=require('../0'+(id.chapter||ch)+'/src/'+(id.stage||id)+'.json')
+  await stage.render(scene,w*scale,h*scale,async(_,png)=>g.drawImage(await loadImage(png),x,y,w,h))
  }else{
   const [path,...crop]=source(ch,id)
   if(!images.has(path))images.set(path,await loadImage(path))
@@ -93,6 +94,8 @@ async function page(ch,n,layout,story,dest){
  const ledger=ch===9&&n===32,cover=n===1
  const art=[].concat(layout.frames[n-1])
  const lines=story.frames[n-1].map((v,i)=>plan(v,layout.focus[n]?.[i],ledger))
+ // Compose at device resolution while keeping layout positions in 800 units.
+ const scale=art.some(id=>id.stage||id==='visitors')?2:1
  const above=ledger||lines.length===1&&layout.below.includes(n)?null:lines[0]
  const below=lines.filter(l=>l!==above)
  // An establishing shot precedes the two duellists' cards.
@@ -103,17 +106,19 @@ async function page(ch,n,layout,story,dest){
  const big=ch===8?[4,14,32,39,43,48,49,56,58,62,65].includes(n):[1,22,28,30,33,38,42].includes(n)
  const w=Math.min(big||cover?784:730,art.length===1&&!spectators?1280-artY-foot-58:730)
  const dims=art.map(id=>{
+  if(id.stage)return {id,width:id.width,h:id.height}
   const width=art.length===1?w:['pain','sum',62,64,67,71].includes(id)?464:big?780:674
   return {id,width,h:id==='hero'?Math.round(width*1.38):id===55&&ch===8?Math.round(width*350/288):width}
  })
  let y=artY
  for(const d of dims){d.y=y;y+=d.h+40}
  const end=y-40,height=end+foot+(cover?250:big?100:58)
- const g=createCanvas(800,height).getContext('2d'),layers=[]
+ const g=createCanvas(800*scale,height*scale).getContext('2d'),layers=[]
+ g.scale(scale,scale)
  g.fillStyle='white';g.fillRect(0,0,800,height)
  g.lineJoin='round';g.imageSmoothingQuality='high'
- if(spectators)await draw(g,ch,spectators,10,42,780,780)
- for(const d of dims)await draw(g,ch,d.id,(800-d.width)/2,d.y,d.width,d.h)
+ if(spectators)await draw(g,ch,spectators,10,42,780,780,scale)
+ for(const d of dims)await draw(g,ch,d.id,(800-d.width)/2,d.y,d.width,d.h,scale)
  function lettering(name,t,cx,cy,z,w,f,col,slots){
   layers.push({name,t,x:cx,y:cy,z,w,f,col,slots,b:[cx-w/2,cy-slots*z*.6,w,slots*z*1.2]})
  }

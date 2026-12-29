@@ -1,0 +1,7 @@
+{
+  "background": {"file":"08/art/reception/hall.webp","crop":[0,0,1254,1254],"blur":2.2},
+  "foreground": [
+    {"name":"Классрук","file":"08/art/reception/curious.webp","x":0.75,"y":0.075,"width":0.65},
+    {"name":"Внучка Удана","file":"08/art/reception/wonder.webp","x":0.23,"y":0.01,"width":0.77}
+  ]
+}

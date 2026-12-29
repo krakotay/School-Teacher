@@ -282,6 +282,15 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['8.6.1'].clips.ru)
  await p.evaluate(()=>jump(26))
  await p.waitForFunction(()=>main.children[26].letters?.items[0].count===4)
+ // A double-resolution stage keeps the same logical scroll and audio coordinates.
+ await p.evaluate(()=>{clips.length=lengths.length=0;jump(32)})
+ await p.waitForFunction(()=>main.children[32].letters?.blank)
+ assert.ok(await p.evaluate(()=>{
+  const {canvas}=main.children[32].letters
+  return canvas.width===1600 && canvas.height===book[7][32][0]*2
+ }))
+ await p.waitForFunction(()=>clips.length===1)
+ assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['8.33.1'].clips.ru)
  await p.evaluate(()=>{clips.length=lengths.length=0;jump(64)})
  await p.waitForFunction(()=>clips.length===1)
  assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['8.65.1'].clips.ru)

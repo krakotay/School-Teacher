@@ -1,0 +1,15 @@
+{
+  "background": {"file":"08/art/reception/hall.webp","crop":[0,0,1254,1254]},
+  "camera": {"eye":120, "horizon":0.46, "focal":2.05},
+  "cast": [
+    {"name":"Классрук","file":"08/art/reception/mentor.webp","crop":[0,0,1024,1536],"pivot":520,"sole":1524,"crown":64,"x":-9,"z":408},
+    {"name":"Внучка Удана","file":"08/art/reception/granddaughter.webp","crop":[0,0,887,1774],"pivot":446,"sole":1763,"crown":80,"x":-54,"z":393},
+    {"name":"Слабачка","file":"08/art/reception/assistant.webp","crop":[0,0,724,2172],"pivot":353,"sole":2150,"crown":20,"x":36,"z":368},
+    {"name":"Настоятель Удана","file":"08/art/reception/abbot.webp","crop":[0,0,1254,1254],"pivot":432,"sole":1470,"crown":76,"croppedFeet":true,"pose":0.69,"x":-63,"z":302},
+    {"name":"Учитель","file":"08/art/reception/teacher.webp","crop":[0,0,1254,1254],"pivot":700,"sole":1450,"crown":102,"croppedFeet":true,"pose":0.69,"x":63,"z":303}
+  ],
+  "foreground":[
+    {"name":"Чайный стол","file":"08/art/reception/tea.webp","width":0.57,"x":0.523,"y":0.781},
+    {"name":"Стол, руки и книга","file":"08/art/reception/tableFix.webp","width":1,"height":0.4666666667,"x":0.5,"y":0.5333333333,"fade":0.115}
+  ]
+}

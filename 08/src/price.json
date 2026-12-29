@@ -1,0 +1,8 @@
+{
+  "background": {"file":"08/art/reception/hall.webp","crop":[0,170,1084,1084],"blur":2.2},
+  "foreground": [
+    {"name":"Классрук","file":"08/art/reception/stunned.webp","x":0.181,"y":0.065,"width":0.732},
+    {"name":"Внучка Удана","file":"08/art/reception/surprise.webp","x":0.93,"y":0.035,"width":0.79},
+    {"name":"Сопровождающий","file":"08/art/reception/attendant.webp","x":0.272,"y":0.425,"width":0.64}
+  ]
+}

@@ -15,9 +15,12 @@ function project(camera, actor, width, height) {
  const cm = heights.get(name)
  if (!cm) throw Error('Unknown height for ' + name)
  const [left, top, w, h] = crop
+ // Seated portraits may end at the knees. The virtual sole still rests on the floor.
+ const inside = top <= crown && crown < top+h && crown < sole &&
+  (sole <= top+h || actor.croppedFeet === true) && left <= pivot && pivot <= left+w
  if (![eye, focal, z, pose, w, h].every(n => Number.isFinite(n) && n > 0) ||
      ![x, horizon, left, top, sole, crown, pivot].every(Number.isFinite) ||
-     !(top <= crown && crown < sole && sole <= top + h && left <= pivot && pivot <= left + w))
+     !inside)
   throw Error('Invalid camera, pose or sprite anchors for ' + name)
  const px = width * focal / z
  const feet = height * horizon + eye * px
@@ -29,11 +32,12 @@ function project(camera, actor, width, height) {
 }
 
 async function render(scene, width, height, add) {
- const {background, camera, cast} = scene
+ const {background, camera, cast=[], foreground=[]} = scene
  const [left,top,w,h] = background.crop
- const plate = await sharp(background.file).extract({left,top,width:w,height:h})
-  .resize(width,height).png().toBuffer()
- await add('Фон', plate)
+ const plate = sharp(background.file).extract({left,top,width:w,height:h})
+  .resize(width,height)
+ if (background.blur) plate.blur(background.blur * width/800)
+ await add('Фон', await plate.png().toBuffer())
  const figures = cast.map(a => project(camera,a,width,height))
   .sort((a,b) => b.actor.z - a.actor.z)
  const canvas = createCanvas(width,height)
@@ -62,6 +66,26 @@ async function render(scene, width, height, add) {
   g.clearRect(0,0,width,height)
   g.drawImage(sprite,x,y,w,h,left,top,w*scale,h*scale)
   await add(actor.name,canvas.toBuffer('image/png'))
+ }
+ // Close-ups and props use top-centre anchors in frame fractions.
+ // A local paint-over blends only at its seam, leaving the original faces intact.
+ for (const prop of foreground) {
+  const image = await loadImage(prop.file)
+  const w = width * prop.width
+  g.clearRect(0,0,width,height)
+  const y = height * prop.y
+  g.drawImage(image,width * prop.x - w/2,y,w,prop.height ? height*prop.height : w*image.height/image.width)
+  if (prop.fade) {
+   g.save()
+   const mask = g.createLinearGradient(0,y,0,y+height*prop.fade)
+   mask.addColorStop(0,'rgba(0,0,0,0)')
+   mask.addColorStop(1,'black')
+   g.globalCompositeOperation='destination-in'
+   g.fillStyle=mask
+   g.fillRect(0,0,width,height)
+   g.restore()
+  }
+  await add(prop.name,canvas.toBuffer('image/png'))
  }
 }
 

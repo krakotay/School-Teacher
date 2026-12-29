@@ -136,18 +136,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBoo
 addEventListener('online',()=>{refreshBook();queue.push(...Array.from(main.children).filter(f=>f.near));pump()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')
 // Embed the selected JPEGs directly. Stream lengths and xref offsets are byte counts.
-function documentPDF(rows,bytes){
+function documentPDF(rows,bytes,scenes){
  const parts=[],offsets=[0];let size=0
  function put(s){parts.push(s);size+=s.length}
  function obj(id,data){offsets[id]=size;put(id+' 0 obj\n'+data+'\nendobj\n')}
  put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
  obj(2,'<< /Type /Pages /Count '+rows.length+' /Kids ['+rows.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>')
  rows.forEach(([h],i)=>{
+ const scale=scenes?.[i]?.scale||1
  const n=3+3*i,cmd='q 800 0 0 '+h+' 0 0 cm /I Do Q'
  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 '+h+'] /Resources << /XObject << /I '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>')
  obj(n+1,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream')
  offsets[n+2]=size
- put((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 800 /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes[i].length+' >>\nstream\n')
+ put((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+(800*scale)+' /Height '+(h*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes[i].length+' >>\nstream\n')
  put(bytes[i]);put('\nendstream\nendobj\n')
  })
  let x=size
@@ -162,6 +163,7 @@ pdf.onclick=async()=>{
  if(busy){serial++;return}
  busy=true
  let retry=false
+ const scenes=window.readerScenes?.[ch]
  const run=++serial,rows=book[ch],locale=l,name='School-0'+(ch+1)+'-'+codes[l]+'.pdf',data=[]
  pdf.textContent='× PDF'
  try{
@@ -176,6 +178,6 @@ pdf.onclick=async()=>{
   }catch{retry=true;await refreshBook();$('#status').textContent=t.at(-2);await new Promise(r=>setTimeout(r,2500))}
  }
  if(run!==serial)return
- const a=document.createElement('a');a.href=URL.createObjectURL(documentPDF(rows,data));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(documentPDF(rows,data,scenes));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }finally{busy=false;pdf.textContent='↓ PDF';$('#status').textContent=''}
 }

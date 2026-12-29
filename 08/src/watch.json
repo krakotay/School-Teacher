@@ -1,0 +1,7 @@
+{
+  "background": {"file":"08/art/reception/hall.webp","crop":[0,220,1040,920],"blur":2.2},
+  "foreground": [
+    {"name":"Классрук","file":"08/art/reception/tense.webp","x":0.865,"y":0.1,"width":0.64},
+    {"name":"Настоятель Удана","file":"08/art/reception/watch.webp","x":0.165,"y":0.04,"width":0.98}
+  ]
+}

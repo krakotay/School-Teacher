@@ -289,7 +289,7 @@
   const {figure, scene, chapter} = panel
   const img = figure.querySelector('img')
   const surface = figure.letters?.canvas || img
-  const height = img.naturalHeight
+  const height = img.naturalHeight / (scene.scale || 1)
   const overlay = document.createElement('div')
   overlay.className = 'effects'
   overlay.setAttribute('aria-hidden', 'true')
