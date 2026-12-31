@@ -1,0 +1,27 @@
+{
+  "background": {
+    "file": "11/art/frames/44.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ]
+  },
+  "cast": [],
+  "foreground": [
+    {
+      "name": "Дракончик",
+      "file": "11/art/frames/44a.webp",
+      "x": 0.5,
+      "y": 0.218,
+      "width": 0.57,
+      "shadow": [
+        0.5,
+        0.78,
+        0.23,
+        0.021
+      ]
+    }
+  ]
+}

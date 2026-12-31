@@ -104,7 +104,8 @@ async function page(ch,n,layout,story,dest){
  const spectators=art[0]==='visitors'?art.shift():null
  const topMargin=spectators?866:42
  const artY=topMargin+(above?above.h+54:0)
- const foot=below.length?58+below.reduce((h,l)=>h+l.h,0):0
+ const gap=ch>=10?24:0
+ const foot=below.length?58+(below.length-1)*gap+below.reduce((h,l)=>h+l.h,0):0
  const big=ch>=10?art.some(p=>p.height>p.width):ch===8?[4,14,32,39,43,48,49,56,58,62,65].includes(n):[1,22,28,30,33,38,42].includes(n)
  const w=Math.min(big||cover?784:730,art.length===1&&!spectators?1280-artY-foot-58:730)
  const dims=art.map(id=>{
@@ -141,9 +142,9 @@ async function page(ch,n,layout,story,dest){
  y=end+54
  for(const [i,s] of lines.entries()){
   const top=s===above,Y=top?topMargin:y
-  balloon(g,s,Y,top,ledger,i)
+  balloon(g,gap&&!top&&s!==below[0]?{...s,tip:null}:s,Y,top,ledger,i)
   lettering(s.role+' · '+s.kind+' '+(i+1),s.ru.join('\n'),s.cx,Y+s.h/2,s.z,s.w-s.pad,s.face,s.thought?jade:s.emph?'#a13719':ink,s.slots)
-  if(!top)y+=s.h
+  if(!top)y+=s.h+gap
  }
  const k=dest+'/'+String(n).padStart(3,'0')
  const bare=g.canvas.toBuffer('image/png')

@@ -60,6 +60,9 @@ module.exports=function manuscript(ch){
   note(73,'ЩЁЛК-ЩЁЛК-ЩЁЛК!')
   for(const n of [72,73])frames[n-1].reverse()
   note(75,'ДА ЕЩЁ КАКОЙ!')
+ }else if(ch===11){
+  note(1,'Дракончик.')
+  note(22,'БАХ!')
  }
  return {title:part.split('\n')[0],frames}
 }

@@ -1,0 +1,65 @@
+{
+  "background": {
+    "file": "11/art/frames/64.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ]
+  },
+  "camera": {
+    "eye": 140,
+    "horizon": 0.429,
+    "focal": 1.75
+  },
+  "cast": [
+    {
+      "name": "Хулиганка",
+      "file": "11/art/frames/64a.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 512,
+      "crown": 176,
+      "sole": 1500,
+      "x": -82,
+      "z": 463
+    },
+    {
+      "name": "Дракончик",
+      "file": "11/art/frames/64b.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 512,
+      "crown": 115,
+      "sole": 1500,
+      "x": -6,
+      "z": 500
+    },
+    {
+      "name": "Внучка Удана",
+      "file": "11/art/frames/64c.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 512,
+      "crown": 99,
+      "sole": 1500,
+      "x": 82,
+      "z": 500,
+      "mirror": true
+    }
+  ],
+  "foreground": []
+}

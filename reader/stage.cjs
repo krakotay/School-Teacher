@@ -70,7 +70,13 @@ async function render(scene, width, height, add) {
   if (x<0 || y<0 || x+w>sprite.width || y+h>sprite.height)
    throw Error('Crop outside sprite sheet for '+actor.name)
   g.clearRect(0,0,width,height)
+  g.save()
+  if (actor.mirror) {
+   g.translate(2*left+w*scale,0)
+   g.scale(-1,1)
+  }
   g.drawImage(sprite,x,y,w,h,left,top,w*scale,h*scale)
+  g.restore()
   await add(actor.name,canvas.toBuffer('image/png'))
  }
  // Close-ups and props use top-centre anchors in frame fractions.

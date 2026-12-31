@@ -284,11 +284,10 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.waitForFunction(()=>main.children[26].letters?.items[0].count===4)
  // A double-resolution stage keeps the same logical scroll and audio coordinates.
  await p.evaluate(()=>{clips.length=lengths.length=0;jump(32)})
- await p.waitForFunction(()=>main.children[32].letters?.blank)
- assert.ok(await p.evaluate(()=>{
-  const {canvas}=main.children[32].letters
-  return canvas.width===1600 && canvas.height===book[7][32][0]*2
- }))
+ await p.waitForFunction(()=>{
+  const view=main.children[32].letters
+  return view?.blank && view.canvas.width===1600 && view.canvas.height===book[7][32][0]*2
+ })
  await p.waitForFunction(()=>clips.length===1)
  assert.deepEqual(await p.evaluate(()=>[clips[0],lengths[0]]),takes['8.33.1'].clips.ru)
  await p.evaluate(()=>{clips.length=lengths.length=0;jump(64)})
@@ -311,8 +310,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>[clips[1],lengths[1]]),takes['9.42.2'].clips.ru)
  await p.click('footer button')
  assert.equal(await p.locator('main figure').count(),75)
- await p.waitForFunction(()=>main.children[0].letters?.blank)
- assert.equal(await p.evaluate(()=>main.children[0].letters.canvas.width),1600)
+ await p.waitForFunction(()=>main.children[0].letters?.canvas.width===1600)
  await p.evaluate(()=>jump(72))
  await p.waitForFunction(()=>main.children[72].letters?.items[0].count===3)
  for(const ch of await p.evaluate(()=>book.slice(10).map((_,i)=>10+i))){
