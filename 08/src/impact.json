@@ -1,0 +1,34 @@
+{
+  "background": {
+    "file": "08/art/frames/62.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ],
+    "blur": 0
+  },
+  "foreground": [
+    {
+      "name": "Внучка Удана",
+      "file": "08/art/frames/62b.webp",
+      "x": 0.755,
+      "y": 0.205,
+      "width": 0.475,
+      "shadow": [
+        0.755,
+        0.51,
+        0.232,
+        0.018
+      ]
+    },
+    {
+      "name": "Внутренний ученик",
+      "file": "08/art/frames/62a.webp",
+      "x": 0.308,
+      "y": 0.362,
+      "width": 0.63
+    }
+  ]
+}

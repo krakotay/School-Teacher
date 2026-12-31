@@ -43,10 +43,10 @@ async function render(scene, width, height, add) {
  const canvas = createCanvas(width,height)
  const g = canvas.getContext('2d')
  const images = new Map()
- for (const {center,feet,px} of figures) {
+ function shadow(center,feet,rx,ry) {
   g.save()
   g.translate(center,feet)
-  g.scale(px,px * .18)
+  g.scale(rx/39,ry/39)
   const shade = g.createRadialGradient(0,0,0,0,0,39)
   shade.addColorStop(0,'rgba(37,25,54,.46)')
   shade.addColorStop(1,'rgba(37,25,54,0)')
@@ -54,7 +54,13 @@ async function render(scene, width, height, add) {
   g.fillRect(-39,-39,78,78)
   g.restore()
  }
- if (figures.some(p => p.feet < height + 8*p.px))
+ for (const {center,feet,px} of figures) shadow(center,feet,39*px,39*.18*px)
+ for (const prop of foreground) {
+  if (!prop.shadow) continue
+  const [x,y,rx,ry] = prop.shadow
+  shadow(width*x,height*y,width*rx,height*ry)
+ }
+ if (foreground.some(p=>p.shadow) || figures.some(p => p.feet < height + 8*p.px))
   await add('Тени',canvas.toBuffer('image/png'))
  for (const {actor,scale,left,top} of figures) {
   const file = actor.file || scene.sheet

@@ -1,4 +1,4 @@
-// Build vertical strips directly from source sheets. All language variants
+// Build vertical strips directly from artwork and staged scenes. All language variants
 // share the same composition and balloon outlines.
 const fs=require('node:fs')
 const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
@@ -10,19 +10,14 @@ for(const [key,face] of [['s','Medium'],['b','Heavy']])
  GlobalFonts.registerFromPath(dir+'/FiraSansCondensed-'+face+'.otf','Letter'+key)
 const ctx=createCanvas(1,1).getContext('2d')
 const ink='#17232b',gold='#ffda87',jade='#104e55'
-const aliases={
- tea:['08/art/inserts.webp',6,6,619,610],duel:['08/art/inserts.webp',638,6,617,610],
- town:['08/art/inserts.webp',6,630,619,606],grin:['08/art/inserts.webp',638,630,617,606],
- past:['06/art/edits/029.png'],pain:['06/art/5.png',520,8,496,496],
- sum:[8,28],block:[8,58],blast:[8,63]
-}
+const memory=require('./memory.cjs')
 function source(ch,id){
- if(typeof id==='string'){
-  const alias=aliases[id]
-  return typeof alias[0]==='string'?alias:source(...alias)
- }
- const n=id-1,offset=ch===8&&id===55?62:0
- return ['0'+ch+'/art/'+(1+Math.floor(n/12))+'.webp',n%3*362+6,Math.floor(n%12/3)*362+6,350-offset,350]
+ if(id.image)return ['0'+(id.chapter||ch)+'/art/frames/'+id.image+'.webp']
+ if(id==='town')return ['08/art/inserts.webp',6,630,619,606]
+ if(id==='grin')return ['08/art/inserts.webp',638,630,617,606]
+ if(ch!==9||!Number.isInteger(id))throw Error('Invalid art source '+JSON.stringify(id))
+ const n=id-1
+ return ['09/art/'+(1+Math.floor(n/12))+'.webp',n%3*362+6,Math.floor(n%12/3)*362+6,350,350]
 }
 const images=new Map()
 async function draw(g,ch,id,x,y,w,h,scale=1){
@@ -31,9 +26,15 @@ async function draw(g,ch,id,x,y,w,h,scale=1){
   await stage.render(scene,w*scale,h*scale,async(_,png)=>g.drawImage(await loadImage(png),x,y,w,h))
  }else{
   const [path,...crop]=source(ch,id)
-  if(!images.has(path))images.set(path,await loadImage(path))
-  g.drawImage(images.get(path),...crop,x,y,w,h)
+  // Only cache shared sheets. Full-size paintings are used once.
+  if(id.image){
+   g.drawImage(await loadImage(path),x,y,w,h)
+  }else{
+   if(!images.has(path))images.set(path,await loadImage(path))
+   g.drawImage(images.get(path),...crop,x,y,w,h)
+  }
  }
+ if(id.memory)memory(g,x*scale,y*scale,w*scale,h*scale)
  g.strokeStyle=ink;g.lineWidth=3.5;g.strokeRect(x+2,y+2,w-4,h-4)
 }
 function wrap(t,z,w,face,zh){
@@ -95,7 +96,7 @@ async function page(ch,n,layout,story,dest){
  const art=[].concat(layout.frames[n-1])
  const lines=story.frames[n-1].map((v,i)=>plan(v,layout.focus[n]?.[i],ledger))
  // Compose at device resolution while keeping layout positions in 800 units.
- const scale=art.some(id=>id.stage||id==='visitors')?2:1
+ const scale=art.some(id=>id.stage||id.image||id.pair)?2:1
  const above=ledger||lines.length===1&&layout.below.includes(n)?null:lines[0]
  const below=lines.filter(l=>l!==above)
  // An establishing shot precedes the two duellists' cards.
@@ -106,9 +107,12 @@ async function page(ch,n,layout,story,dest){
  const big=ch===8?[4,14,32,39,43,48,49,56,58,62,65].includes(n):[1,22,28,30,33,38,42].includes(n)
  const w=Math.min(big||cover?784:730,art.length===1&&!spectators?1280-artY-foot-58:730)
  const dims=art.map(id=>{
-  if(id.stage)return {id,width:id.width,h:id.height}
-  const width=art.length===1?w:['pain','sum',62,64,67,71].includes(id)?464:big?780:674
-  return {id,width,h:id==='hero'?Math.round(width*1.38):id===55&&ch===8?Math.round(width*350/288):width}
+  if(id.stage||id.image||id.pair){
+   if(![id.width,id.height].every(v=>Number.isInteger(v)&&v>0))throw Error("Invalid dimensions "+ch+"/"+n)
+   return {id,width:id.width,h:id.height}
+  }
+  const width=art.length===1?w:big?780:674
+  return {id,width,h:id==='hero'?Math.round(width*1.38):width}
  })
  let y=artY
  for(const d of dims){d.y=y;y+=d.h+40}
@@ -118,7 +122,13 @@ async function page(ch,n,layout,story,dest){
  g.fillStyle='white';g.fillRect(0,0,800,height)
  g.lineJoin='round';g.imageSmoothingQuality='high'
  if(spectators)await draw(g,ch,spectators,10,42,780,780,scale)
- for(const d of dims)await draw(g,ch,d.id,(800-d.width)/2,d.y,d.width,d.h,scale)
+ for(const {id,width,y,h} of dims){
+  const x=(800-width)/2
+  if(id.pair){
+   const side=(width-12)/2
+   for(const [i,panel] of id.pair.entries())await draw(g,ch,panel,x+i*(side+12),y,side,h,scale)
+  }else await draw(g,ch,id,x,y,width,h,scale)
+ }
  function lettering(name,t,cx,cy,z,w,f,col,slots){
   layers.push({name,t,x:cx,y:cy,z,w,f,col,slots,b:[cx-w/2,cy-slots*z*.6,w,slots*z*1.2]})
  }

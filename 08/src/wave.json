@@ -1,0 +1,28 @@
+{
+  "background": {
+    "file": "08/art/reception/hall.webp",
+    "crop": [
+      0,
+      0,
+      1254,
+      1254
+    ],
+    "blur": 1.7
+  },
+  "foreground": [
+    {
+      "name": "Внучка Удана",
+      "file": "08/art/reception/granddaughter.webp",
+      "x": 0.78,
+      "y": 0.05,
+      "width": 0.838
+    },
+    {
+      "name": "Настоятель",
+      "file": "08/art/frames/07.webp",
+      "x": 0.34,
+      "y": 0.105,
+      "width": 0.995
+    }
+  ]
+}

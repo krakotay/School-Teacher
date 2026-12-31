@@ -1,0 +1,21 @@
+{
+  "background": {
+    "file": "08/art/frames/08.webp",
+    "crop": [
+      0,
+      0,
+      1254,
+      1254
+    ],
+    "blur": 0
+  },
+  "foreground": [
+    {
+      "name": "Помощник",
+      "file": "08/art/frames/08a.webp",
+      "x": 0.753,
+      "y": 0.2,
+      "width": 0.516
+    }
+  ]
+}

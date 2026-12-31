@@ -17,14 +17,14 @@ async function build(){
  await pc.call('doc.close')
  }
  if(!fs.existsSync(doc))throw Error('Missing '+doc)
- if(cache[key]?.hash===hash(doc)&&fs.existsSync(path)&&!args.includes('--refresh'))continue
+ if(cache[key]?.bounds&&cache[key].hash===hash(doc)&&fs.existsSync(path)&&!args.includes('--refresh'))continue
  await pc.call('doc.open',{path:doc})
  let {layers,width,height}=await pc.call('doc.inspect')
  if(width!==800||height>1280)throw Error('Invalid dimensions '+key)
  let texts=layers.filter(l=>l.kind=='Type').reverse().map(l=>({name:l.name,text:l.text.text.replace(/\s+/g,' ')}))
  await pc.call('doc.save',{path})
  await pc.call('doc.close')
- cache[key]={hash:hash(doc),texts,height,frame:frame(n),tile:n}
+ cache[key]={hash:hash(doc),bounds:layers.find(l=>l.name==="Рамка")?.bounds,texts,height,frame:frame(n),tile:n}
  fs.writeFileSync(file,JSON.stringify(cache,null,2))
  }
  if(indices.length)return
@@ -33,7 +33,8 @@ async function build(){
  let files=[],original=[],actual=[]
  for(const [j,n] of order.entries()){
  let key=z(j+1),{height,texts}=cache[key]
- let buf=await sharp('work/'+key+'.png').jpeg({quality:93,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()
+ const image=await require('../reader/flashbacks.cjs')('05',key,'work/'+key+'.png',cache[key].bounds)
+ let buf=await sharp(image).jpeg({quality:93,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()
  files.push(key+'.jpg');fs.writeFileSync('work/'+key+'.jpg',buf)
  let pic=await pdf.embedJpg(buf);pdf.addPage([480,height*.6]).drawImage(pic,{x:0,y:0,width:480,height:height*.6})
  let alt=texts.map(l=>l.name+' '+l.text).join(' ').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')

@@ -145,7 +145,6 @@ ctx.restore()}}
  if(n==25)badge(290,274,169,-.075)
  if(n==26)badge(180,277,107,-.18)
  ctx.restore()
- if(n>=15&&n<=21){ctx.fillStyle='#81615118';ctx.fillRect(x,y,w,h)}
  if(n==1){rect(0,1055,800,230,'#12383f');label('ШКОЛА УЧИТЕЛЯ',400,1134,'b',90,'#fff9e6');label('Г Л А В А    1     /     У Ч И Т Е Л Ь',400,1217,'s',30,'#f6c372')}
  if(n===16){
   fs.mkdirSync("../reader/work",{recursive:true})
@@ -154,6 +153,11 @@ ctx.restore()}}
   ctx.drawImage(await loadImage(file),4,46,792,792,4,46,792,792)
   path("M315 240Q320 193 370 155M304 221Q309 188 343 166M227 283Q267 287 300 317M239 300Q268 305 284 320",null,"#44332e",1.9)
  }
+ if(n>=15&&n<=21||n===45||n===55){
+  if(n===15||n===18)await require("../reader/apply.cjs")(ctx,"01/"+String(n).padStart(3,"0"))
+  require("../reader/memory.cjs")(ctx,Math.round(x)+3,y+3,w-6,h-6)
+ }
+ if(n===33)require("../reader/memory.cjs")(ctx,424,128,294,116,(r,g,b)=>Math.min(1,(255-Math.min(r,g,b))/28))
  if(n==16){ctx.save();ctx.translate(570,y+70);ctx.rotate(-.16);label('ДЗЫНЬ!',0,0,'h',83,ink,370,'white',12);ctx.restore()}
  if(n==60){ctx.save();ctx.translate(400,91);ctx.rotate(-.05);label('У МЕНЯ БУДУТ',0,-32,'h',85,'#f8bc43',740,ink,11);label('УЧЕНИКИ!!!',0,53,'h',106,'#fff6d8',748,ink,11);ctx.restore()
  rect(34,952,732,222,"white");path("M34 951 H765 M34 959 H765",null,ink,3);ctx.drawImage(imgs[56],6,1352,500,177,34,960,732,209)
@@ -168,7 +172,7 @@ ctx.restore()}}
  require("./brush.cjs")(ctx,n)
  require("./arms.cjs")(ctx,n)
  await require("../reader/props.cjs")(ctx,label,rect,"01/"+name)
- await require("../reader/apply.cjs")(ctx,"01/"+name)
+ if(n!==15&&n!==18)await require("../reader/apply.cjs")(ctx,"01/"+name)
  if(process.env.READER)return require("../reader/capture.cjs").save(name,c,end)
  if(process.env.LETTER_PLATES)fs.writeFileSync('../reader/work/01/'+name+'-ru.png',c.toBuffer('image/png'))
  let buf=await sharp(c.toBuffer('image/png')).extract({left:0,top:0,width:800,height:end}).jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'}).toBuffer()

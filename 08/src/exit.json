@@ -1,0 +1,72 @@
+{
+  "background": {
+    "file": "08/art/reception/hall.webp",
+    "crop": [
+      0,
+      0,
+      1254,
+      1254
+    ]
+  },
+  "camera": {
+    "eye": 124,
+    "horizon": 0.416,
+    "focal": 1.74
+  },
+  "cast": [
+    {
+      "name": "Внучка Удана",
+      "file": "08/art/frames/51.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 506,
+      "sole": 1526,
+      "crown": 100,
+      "x": -55,
+      "z": 432
+    },
+    {
+      "name": "Настоятель Удана",
+      "file": "08/art/frames/51b.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 514,
+      "sole": 1528,
+      "crown": 92,
+      "x": 22,
+      "z": 460
+    },
+    {
+      "name": "Учитель",
+      "file": "08/art/frames/51c.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 500,
+      "sole": 1522,
+      "crown": 133,
+      "x": 80,
+      "z": 398
+    }
+  ],
+  "foreground": [
+    {
+      "name": "Парящий меч",
+      "file": "08/art/frames/04blade.webp",
+      "x": 0.461,
+      "y": 0.154,
+      "width": 0.155
+    }
+  ]
+}

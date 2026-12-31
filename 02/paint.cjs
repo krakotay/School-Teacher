@@ -131,6 +131,7 @@ async function panel(i,id=i,pairs=words[i]){
  if(id===31){w=626;h=626;x=87}
  let py=y+(top?top.h+gap:0)
  frame(id,x,py,w,h)
+ if(id>=3&&id<=8)require("../reader/memory.cjs")(ctx,Math.round(x)+3,py+3,w-6,h-6)
  if(id==8)sign(x,py,w,h)
  if(id==54){ctx.save();ctx.translate(540,py+h+55);ctx.rotate(-.11);label('Хр-р-р...',0,0,'h',66,jade,353,'white',9);ctx.restore();h+=115;extra='Хр-р-р...'}
  if(id==1){rect(0,py+h+42,800,220,'#12383f');label('ШКОЛА УЧИТЕЛЯ',400,py+h+119,'b',90,'#fff9e6');label('Г Л А В А    2     /     П Е Р В Ы Й   У Ч Е Н И К',400,py+h+197,'s',30,'#f6c372');h+=237}
