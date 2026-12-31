@@ -5,7 +5,7 @@ const roles={
  'Учитель':'master','Мать Хулиганки':'mum','Хулиганка':'rebel','Слабачка':'shy',
  'Классрук':'mentor','Внучка Удана':'sword','Женский голос':'sword',
  'Девочка':'runner','Староста':'captain','Распорядитель':'judge','Ученик':'pupil','Ученики':'pupil',
- 'Зритель':'crowd','Другой зритель':'other','Воображаемый одноклассник':'rival'
+ 'Горожанин':'other','Зритель':'crowd','Другой зритель':'other','Воображаемый одноклассник':'rival'
 }
 
 // Contact points for the bursts of light, including panels without lettering.
@@ -37,7 +37,9 @@ const action={
  '08/057':['wind',510,296],'08/058':['hit',400,270],
  '08/061':['steel',272,410],'08/062':['hit',394,536],
  '09/015':['click',511,502,1],'09/018':['hit',400,250],
- '09/027':['hit',382,503],'09/040':['wind',427,304]
+ '09/027':['hit',382,503],'09/040':['wind',427,304],
+ ...Object.fromEntries(require('./chapters.cjs').episodes.filter(c=>c>=10).flatMap(c=>
+  Object.entries(require('../'+c+'/src/layout.json').actions||{}).map(([n,v])=>[c+'/'+n.padStart(3,'0'),v])))
 }
 
 function dialogue(layer,ch,k){

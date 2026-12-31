@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s),main=$('main'),lang=$('select'),slider=$('input'),pdf=$('#pdf'),panel=$('aside')
 const labels=[
-['Школа Учителя','Главы','Глава','Учитель','Первый ученик','Вторая ученица','Не по правилам','Сила и мастерство','Гениальная мечница','Школа Учителя','Настоящая сила','Расходы великой секты','Далее','К началу','Повторить','Ожидание сети','Скачать главу в PDF'],
-['The Teacher’s School','Chapters','Chapter','The Teacher','The First Student','The Second Student','Against the Rules','Power and Skill','The Sword Prodigy','The Teacher’s School','True Strength','The Cost of a Great Sect','Next','Back to start','Retry','Waiting for network','Download chapter as PDF'],
-['师父的学堂','目录','第','师父','开山弟子','第二个徒弟','不合规矩','力量与技巧','天才女剑客','师父的学堂','真正的力量','大宗门的开销','下一话','回到开头','重试','等待网络连接','下载本话 PDF']]
+['Школа Учителя','Главы','Глава','Учитель','Первый ученик','Вторая ученица','Не по правилам','Сила и мастерство','Гениальная мечница','Школа Учителя','Настоящая сила','Расходы великой секты','Девушка моей мечты','Далее','К началу','Повторить','Ожидание сети','Скачать главу в PDF'],
+['The Teacher’s School','Chapters','Chapter','The Teacher','The First Student','The Second Student','Against the Rules','Power and Skill','The Sword Prodigy','The Teacher’s School','True Strength','The Cost of a Great Sect','The Girl of My Dreams','Next','Back to start','Retry','Waiting for network','Download chapter as PDF'],
+['师父的学堂','目录','第','师父','开山弟子','第二个徒弟','不合规矩','力量与技巧','天才女剑客','师父的学堂','真正的力量','大宗门的开销','梦中情人','下一话','回到开头','重试','等待网络连接','下载本话 PDF']]
 const codes=['ru','en','zh'],params=new URLSearchParams(location.search)
 let l=Math.max(0,codes.indexOf(params.get('lang')||localStorage.lang||navigator.language.slice(0,2))),ch=Number(params.get('ch')||localStorage.ch||1)-1
 if(!book[ch])ch=0
@@ -92,7 +92,7 @@ function openChapter(index,page=0,ratio=0){
  pdf.title=t.at(-1);panel.classList.remove('open')
  $('nav').replaceChildren(...book.map((_,i)=>{
   const b=document.createElement('button');b.className=i===ch?'on':''
-  b.innerHTML='<img alt="" src="'+i+'.webp"><div><small>'+t[2]+' 0'+(i+1)+(l===2?' 话':'')+'</small>'+t[i+3]+'</div>'
+  b.innerHTML='<img alt="" src="'+i+'.webp"><div><small>'+t[2]+' '+String(i+1).padStart(2,'0')+(l===2?' 话':'')+'</small>'+t[i+3]+'</div>'
   b.onclick=()=>openChapter(i);return b
  }))
  window.lettering?.clear()
@@ -164,7 +164,7 @@ pdf.onclick=async()=>{
  busy=true
  let retry=false
  const scenes=window.readerScenes?.[ch]
- const run=++serial,rows=book[ch],locale=l,name='School-0'+(ch+1)+'-'+codes[l]+'.pdf',data=[]
+ const run=++serial,rows=book[ch],locale=l,name='School-'+String(ch+1).padStart(2,'0')+'-'+codes[l]+'.pdf',data=[]
  pdf.textContent='× PDF'
  try{
  for(let i=0;i<rows.length&&run===serial;){

@@ -1,0 +1,49 @@
+{
+  "background": {
+    "file": "10/art/frames/05.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ]
+  },
+  "camera": {
+    "eye": 120,
+    "horizon": 0.27,
+    "focal": 1.72
+  },
+  "cast": [
+    {
+      "name": "Классрук",
+      "file": "08/art/reception/mentor.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 520,
+      "sole": 1524,
+      "crown": 64,
+      "x": -119,
+      "z": 535
+    },
+    {
+      "name": "Учитель",
+      "file": "08/art/frames/51c.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 500,
+      "sole": 1522,
+      "crown": 133,
+      "x": 119,
+      "z": 535
+    }
+  ],
+  "foreground": []
+}

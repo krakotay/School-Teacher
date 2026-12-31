@@ -36,7 +36,7 @@ function cues(page,scene){
   const voice=shout?0:line
   const key=page.ch+'/'+page.k
   let kind=voice>=0?'speech':l.role==='N'||l.name?.startsWith('Автор')?'story':'label'
-  if(shout||l.name==='Удар'||l.name==='Усиление'||key==='08/058'||key==='01/016')kind='impact'
+  if(/^(БУ[-У]*М!|БАХ!|ШУРХ!|ТУК!)/.test(l.t)||shout||l.name==='Удар'||l.name==='Усиление'||key==='08/058'||key==='01/016')kind='impact'
   if(key==='02/058'||key==='07/049'||l.name==='Счёты')kind='story'
   if(l.name==='Финал'||l.t.startsWith('КОНЕЦ'))kind='end'
   // Marks printed on the same book, paired stats and split exclamations

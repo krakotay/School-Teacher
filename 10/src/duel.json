@@ -1,0 +1,51 @@
+{
+  "background": {
+    "file": "10/art/frames/24.webp",
+    "crop": [
+      0,
+      0,
+      1254,
+      1254
+    ]
+  },
+  "camera": {
+    "eye": 113,
+    "horizon": 0.41,
+    "focal": 1.73
+  },
+  "cast": [
+    {
+      "name": "Дракончик",
+      "file": "10/art/frames/24a.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 512,
+      "crown": 122.88,
+      "sole": 1482.24,
+      "x": -80,
+      "z": 490,
+      "pose": 0.94
+    },
+    {
+      "name": "Внучка Удана",
+      "file": "10/art/frames/24b.webp",
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "pivot": 512,
+      "crown": 122.88,
+      "sole": 1482.24,
+      "x": 80,
+      "z": 490,
+      "pose": 0.98
+    }
+  ],
+  "foreground": []
+}

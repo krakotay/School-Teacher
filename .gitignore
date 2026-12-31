@@ -2,7 +2,7 @@ node_modules
 work/
 *.bak
 *.autosave*
-/0*/release/
+/[0-9][0-9]/release/
 /01/pages/
 /02/pages/
 /02/meta.json

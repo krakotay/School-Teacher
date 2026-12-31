@@ -5,6 +5,7 @@ const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
 const manuscript=require('./manuscript.cjs')
 const translations=require('./translations.json')
 const stage=require('./stage.cjs')
+const {number,episodes}=require('./chapters.cjs')
 const dir=process.env.FIRA_DIR||'/usr/share/fonts/opentype/fira'
 for(const [key,face] of [['s','Medium'],['b','Heavy']])
  GlobalFonts.registerFromPath(dir+'/FiraSansCondensed-'+face+'.otf','Letter'+key)
@@ -12,7 +13,7 @@ const ctx=createCanvas(1,1).getContext('2d')
 const ink='#17232b',gold='#ffda87',jade='#104e55'
 const memory=require('./memory.cjs')
 function source(ch,id){
- if(id.image)return ['0'+(id.chapter||ch)+'/art/frames/'+id.image+'.webp']
+ if(id.image)return [number(id.chapter||ch)+'/art/frames/'+id.image+'.webp']
  if(id==='town')return ['08/art/inserts.webp',6,630,619,606]
  if(id==='grin')return ['08/art/inserts.webp',638,630,617,606]
  if(ch!==9||!Number.isInteger(id))throw Error('Invalid art source '+JSON.stringify(id))
@@ -22,7 +23,7 @@ function source(ch,id){
 const images=new Map()
 async function draw(g,ch,id,x,y,w,h,scale=1){
  if(id.stage||id==='hero'||id==='visitors'){
-  const scene=require('../0'+(id.chapter||ch)+'/src/'+(id.stage||id)+'.json')
+  const scene=require('../'+number(id.chapter||ch)+'/src/'+(id.stage||id)+'.json')
   await stage.render(scene,w*scale,h*scale,async(_,png)=>g.drawImage(await loadImage(png),x,y,w,h))
  }else{
   const [path,...crop]=source(ch,id)
@@ -50,7 +51,7 @@ function wrap(t,z,w,face,zh){
 function plan(line,tip,ledger){
  const {text,kind}=line
  const note=kind==='справка',thought=kind==='мысль'
- const emph=/^(ЩЁЛК|БУМ|4800 СЕРЕБ|Квази-ВО)/u.test(text)
+ const emph=/^(ЩЁЛК|ТУК!|ШУРХ!|БАХ!|БУ[-У]*М|4800 СЕРЕБ|Квази-ВО)/u.test(text)
  const z=ledger?35:emph?(text==='БУМ!'?79:48):text.length>85?35:text.length>40?38:42
  const face=emph||ledger&&text.startsWith('Всего')?'b':'s'
  const variants=[text,...translations[text]]
@@ -104,7 +105,7 @@ async function page(ch,n,layout,story,dest){
  const topMargin=spectators?866:42
  const artY=topMargin+(above?above.h+54:0)
  const foot=below.length?58+below.reduce((h,l)=>h+l.h,0):0
- const big=ch===8?[4,14,32,39,43,48,49,56,58,62,65].includes(n):[1,22,28,30,33,38,42].includes(n)
+ const big=ch>=10?art.some(p=>p.height>p.width):ch===8?[4,14,32,39,43,48,49,56,58,62,65].includes(n):[1,22,28,30,33,38,42].includes(n)
  const w=Math.min(big||cover?784:730,art.length===1&&!spectators?1280-artY-foot-58:730)
  const dims=art.map(id=>{
   if(id.stage||id.image||id.pair){
@@ -160,12 +161,12 @@ async function page(ch,n,layout,story,dest){
  fs.writeFileSync(k+'.json',JSON.stringify(layers))
 }
 async function build(ch){
- const dest='reader/work/0'+ch
+ const dest='reader/work/'+number(ch)
  fs.mkdirSync(dest,{recursive:true})
- const layout=require('../0'+ch+'/src/layout.json'),story=manuscript(ch)
+ const layout=require('../'+number(ch)+'/src/layout.json'),story=manuscript(ch)
  if(story.frames.length!==layout.frames.length)throw Error('Frame count '+ch)
  for(let n=1;n<=story.frames.length;n++)await page(ch,n,layout,story,dest)
  console.log(ch,story.title,story.frames.length)
 }
-if(require.main===module)(async()=>{for(const ch of process.argv.length>2?process.argv.slice(2).map(Number):[8,9])await build(ch)})()
+if(require.main===module)(async()=>{for(const ch of process.argv.length>2?process.argv.slice(2).map(Number):episodes)await build(ch)})()
 module.exports=build

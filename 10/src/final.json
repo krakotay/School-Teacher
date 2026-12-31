@@ -1,0 +1,34 @@
+{
+  "background": {
+    "file": "10/art/frames/61.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ]
+  },
+  "cast": [],
+  "foreground": [
+    {
+      "name": "Внучка Удана",
+      "file": "10/art/frames/61b.webp",
+      "x": 0.695,
+      "y": 0.255,
+      "width": 0.591,
+      "shadow": [
+        0.716,
+        0.63,
+        0.259,
+        0.025
+      ]
+    },
+    {
+      "name": "Дракончик",
+      "file": "10/art/frames/61a.webp",
+      "x": 0.341,
+      "y": 0.478,
+      "width": 0.68
+    }
+  ]
+}

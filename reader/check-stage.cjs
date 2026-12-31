@@ -69,4 +69,4 @@ async function checkPaintings(ch){
  }
  console.log(ch,frames.length,'panels,',paths.size,'high-resolution sources')
 }
-checkPaintings(8).catch(e=>{console.error(e);process.exitCode=1})
+Promise.all(require('./chapters.cjs').episodes.filter(c=>c!==9).map(checkPaintings)).catch(e=>{console.error(e);process.exitCode=1})

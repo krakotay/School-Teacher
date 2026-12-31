@@ -244,7 +244,7 @@ server.listen(0,'127.0.0.1',async()=>{
  // The sixth chapter now leads to a seventh, whose last panorama is silent.
  await p.selectOption('#lang',{label:'Русский'})
  await p.evaluate(()=>openChapter(5,56))
- assert.equal(await p.locator('nav button').count(),9)
+ assert.equal(await p.locator('nav button').count(),await p.evaluate(()=>book.length))
  assert.equal(await p.locator('footer button').innerText(),'Далее · Школа Учителя →')
  await p.click('footer button')
  await p.waitForSelector('figure:first-child .leaf',{state:'attached'})
@@ -299,7 +299,7 @@ server.listen(0,'127.0.0.1',async()=>{
  assert.deepEqual(await p.evaluate(()=>[clips[1],lengths[1]]),takes['8.65.2'].clips.ru)
  await p.click('footer button')
  assert.equal(await p.locator('main figure').count(),42)
- assert.equal(await p.locator('footer button').innerText(),'К началу ↑')
+ assert.equal(await p.locator('footer button').innerText(),'Далее · Девушка моей мечты →')
  assert.equal(await p.evaluate(()=>readerScenes[8][31].reveal.groups.length),5)
  await p.evaluate(()=>{clips.length=lengths.length=0;jump(41)})
  await p.waitForFunction(()=>clips.length===1)
@@ -309,6 +309,18 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight))
  await p.waitForFunction(()=>clips.length===2)
  assert.deepEqual(await p.evaluate(()=>[clips[1],lengths[1]]),takes['9.42.2'].clips.ru)
+ await p.click('footer button')
+ assert.equal(await p.locator('main figure').count(),75)
+ await p.waitForFunction(()=>main.children[0].letters?.blank)
+ assert.equal(await p.evaluate(()=>main.children[0].letters.canvas.width),1600)
+ await p.evaluate(()=>jump(72))
+ await p.waitForFunction(()=>main.children[72].letters?.items[0].count===3)
+ for(const ch of await p.evaluate(()=>book.slice(10).map((_,i)=>10+i))){
+  await p.click('footer button')
+  await p.waitForSelector('figure:first-child img')
+  assert.equal(await p.locator('main figure').count(),await p.evaluate(ch=>book[ch].length,ch))
+ }
+ assert.equal(await p.locator('footer button').innerText(),'К началу ↑')
  console.log('New chapters, abacus, sparring flashback, inner voice and final question passed')
  for (const [lang,label] of [['English','Back to start ↑'],['简体中文','回到开头 ↑']]){
   await p.selectOption('#lang',{label:lang})

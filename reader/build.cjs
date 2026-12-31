@@ -1,6 +1,8 @@
 const fs=require('fs'), sharp=require('sharp'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
 const {items,pages}=require('./items.cjs'),tr=require('./translations.json'),crypto=require('crypto')
-if(pages.length!==582||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
+const {episodes,number}=require('./chapters.cjs')
+const total=475+episodes.reduce((sum,c)=>sum+require("../"+number(c)+"/src/layout.json").frames.length,0)
+if(pages.length!==total||items.some(t=>tr[t]?.length!==2))throw Error('Missing pages or translations')
 for(const [f,w] of Object.entries({s:'Medium',b:'Heavy',h:'HeavyItalic',i:'MediumItalic',r:'Medium'}))
  GlobalFonts.registerFromPath((process.env.FIRA_DIR||'/usr/share/fonts/opentype/fira')+'/FiraSansCondensed-'+w+'.otf','Letter'+f)
 const light='#fff9e6',gold='#ffda87',ink='#17232b',jade='#104e55'
