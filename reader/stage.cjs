@@ -86,7 +86,15 @@ async function render(scene, width, height, add) {
   const w = width * prop.width
   g.clearRect(0,0,width,height)
   const y = height * prop.y
+  // Hide the lower robes behind the far edge of a table on the background.
+  g.save()
+  if (prop.clipBottom != null) {
+   g.beginPath()
+   g.rect(0,0,width,height*prop.clipBottom)
+   g.clip()
+  }
   g.drawImage(image,width * prop.x - w/2,y,w,prop.height ? height*prop.height : w*image.height/image.width)
+  g.restore()
   if (prop.fade) {
    g.save()
    const mask = g.createLinearGradient(0,y,0,y+height*prop.fade)

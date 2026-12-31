@@ -6,6 +6,7 @@ const roles={
  'Классрук':'mentor','Внучка Удана':'sword','Женский голос':'sword',
  'Девочка':'runner','Староста':'captain','Распорядитель':'judge','Ученик':'pupil','Ученики':'pupil',
  'Первая ученица':'first','Вторая ученица':'second','Ученица':'pupil',
+ 'Императрица':'empress','Главная Наложница':'consort','Старшая Близняшка':'senior','Младшая Близняшка':'junior',
  'Горожанин':'other','Зритель':'crowd','Другой зритель':'other','Воображаемый одноклассник':'rival'
 }
 
@@ -48,6 +49,9 @@ function dialogue(layer,ch,k){
  const [speaker,kind]=name.split(' · ')
  if(!role&&!/^(речь|за кадром|мысль|шёпот)/.test(kind))return
  if(speaker==='Автор')return
+ // These balloons have lettering and no recorded take. Leave the next
+ // speaker's coordinates and timing independent of them.
+ if(ch==='12'&&(speaker==='Обе'||k==='028'&&speaker==='Хулиганка'))return
  const quiet=role==='N'||role==='M'||/^(мысль|шёпот)/.test(kind)
  const cx=b?b[0]+b[2]/2:x,cy=b?b[1]+b[3]/2:(y+end)/2
  // Leave space for the balloon outline, its tail and translated text.

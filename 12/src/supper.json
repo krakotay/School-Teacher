@@ -1,0 +1,44 @@
+{
+  "background": {
+    "file": "12/art/frames/58.webp",
+    "crop": [
+      0,
+      0,
+      1024,
+      1536
+    ]
+  },
+  "cast": [],
+  "foreground": [
+    {
+      "name": "Старшая",
+      "file": "12/art/frames/58d.webp",
+      "x": 0.258,
+      "y": 0.364,
+      "width": 0.254,
+      "clipBottom": 0.565
+    },
+    {
+      "name": "Младшая",
+      "file": "12/art/frames/58e.webp",
+      "x": 0.741,
+      "y": 0.364,
+      "width": 0.254,
+      "clipBottom": 0.565
+    },
+    {
+      "name": "Учитель",
+      "file": "12/art/frames/58b.webp",
+      "x": 0.15,
+      "y": 0.533,
+      "width": 0.61
+    },
+    {
+      "name": "Слабачка",
+      "file": "12/art/frames/58c.webp",
+      "x": 0.85,
+      "y": 0.61,
+      "width": 0.576
+    }
+  ]
+}

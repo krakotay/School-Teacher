@@ -192,7 +192,8 @@
    next.timer = setTimeout(() => {
     if (turn !== next) return
     turn = null
-    dialogue()
+    if (panel.scene.action?.[0] === 'page') playScene()
+    else dialogue()
    }, line.duration * 1000)
   }, pause)
  }
@@ -224,6 +225,12 @@
   const {figure, scene} = panel
   // The flash, sound and impact word share one cue at the point of contact.
   // Never replay a hit that was skipped while scrolling past it.
+  // In the dining hall the dialogue comes first, well before the page turn.
+  const paper = scene.action?.[0] === 'page'
+  if (paper && panel.actionAt == null) {
+   dialogue()
+   if (turn) return
+  }
   if (scene.action && panel.actionAt == null) {
    const [,cx,y] = scene.action
    if (!visible(figure,{cx,y,height:12})) {
@@ -243,10 +250,11 @@
   panel.played = true
   const [type,cx,y,count] = scene.action
   if (type === 'click') return abacus(count)
-  const effects = await buffer('effects')
+  const effects = await buffer(paper ? 'paper' : 'effects')
   if (current !== panel || muted || !running() || !effects) return
   if (!visible(figure,{cx,y,height:12})) return
-  if (type === 'steel') play(effects, 1.05, 1.35, .38)
+  if (paper) play(effects, 0, effects.duration, .45)
+  else if (type === 'steel') play(effects, 1.05, 1.35, .38)
   else if (type === 'hit') {
    play(effects, 2.5, .9, .18, 0, 1.55)
    play(effects, figure.n % 2 ? .05 : .55, .45, .6, .08, .78)
@@ -320,6 +328,7 @@
      {duration:145,iterations:scene.action[3]})
     return
    }
+   if (type === 'page') return
    const strike = type === 'hit' || type === 'steel'
    if (strike) surface.animate([
     {transform:'translate(0)'}, {transform:'translate(-4px,2px)'},
@@ -368,7 +377,7 @@
   current.pending = true
   const panel = current
   timer = setTimeout(async () => {
-   if (panel.scene.action && panel.scene.action[0] !== 'click' && !muted && running()) buffer('effects')
+   if (panel.scene.action && panel.scene.action[0] !== 'click' && !muted && running()) buffer(panel.scene.action[0] === 'page' ? 'paper' : 'effects')
    if (figure.letters && !figure.letters.blank) {
     await Promise.race([figure.letters.ready,new Promise(resolve=>setTimeout(resolve,550))])
     if (figure.letters && !figure.letters.blank) motion.finish(figure)

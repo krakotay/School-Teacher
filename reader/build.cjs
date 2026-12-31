@@ -56,7 +56,7 @@ const site='docs',images=site+'/p'
 fs.mkdirSync(images,{recursive:true})
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,18)
 async function encode(src){
- const {data,info}=await sharp(src).flatten({background:'#ffffff'}).jpeg({quality:87,progressive:true,chromaSubsampling:'4:4:4'}).toBuffer({resolveWithObject:true})
+ const {data,info}=await sharp(src).flatten({background:'#ffffff'}).jpeg({quality:88,progressive:true,chromaSubsampling:'4:2:0'}).toBuffer({resolveWithObject:true})
  const name=hash(data)
  if(!fs.existsSync(images+'/'+name+'.jpg')||!fs.existsSync(images+'/'+name+'.webp')){
   fs.writeFileSync(images+'/'+name+'.jpg',data)

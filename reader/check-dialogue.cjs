@@ -58,6 +58,14 @@ module.exports = function checkDialogue(takes) {
     'серебряная монета':/серебряных монет/iu,'материалы':/материал/iu,'монстр':/монстр/iu
    }))if(pattern.test(take.ru)&&!line.includes(' '+words[term]+' '))throw Error('Missing '+term+' in '+id)
   }
+  if(id.startsWith('12.')){
+   for(const [term,pattern] of Object.entries({
+    'Императрица':/императрицы/iu,'Главная Наложница':/главной наложницы/iu,
+    'дочь':/дочь/iu,'документы':/документы/iu,'комната':/комнат/iu,'простите':/простите/iu,
+    'Новый Метод':/новый метод/iu,'Базовый Метод':/базовому методу/iu,
+    'добрый день':/добрый день/iu,'ты тоже':/ты тоже/iu,'удивительно':/удивительно/iu
+   }))if(pattern.test(take.ru)&&!line.includes(' '+words[term]+' '))throw Error('Missing '+term+' in '+id)
+  }
   if(id.startsWith('7.')){
    for(const [term,pattern] of Object.entries({
     'Базовый Метод':/базов/iu,'Новый Метод':/новый метод/iu,'двадцать':/двадцать/iu,

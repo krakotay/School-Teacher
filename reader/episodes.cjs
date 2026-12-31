@@ -117,8 +117,15 @@ async function page(ch,n,layout,story,dest){
   return {id,width,h:id==='hero'?Math.round(width*1.38):width}
  })
  let y=artY
+ // A final silent beat can follow the conversation, with its own caption.
+ const coda=art.at(-1).afterDialogue?dims.pop():null
  for(const d of dims){d.y=y;y+=d.h+40}
- const end=y-40,height=end+foot+(cover?250:big?100:58)
+ const end=y-40
+ if(coda){
+  coda.y=end+foot-lines.at(-1).h+coda.id.afterDialogue
+  dims.push(coda)
+ }
+ const height=end+foot+(coda?coda.id.afterDialogue+coda.h+54:0)+(cover?250:big?100:58)
  const g=createCanvas(800*scale,height*scale).getContext('2d'),layers=[]
  g.scale(scale,scale)
  g.fillStyle='white';g.fillRect(0,0,800,height)
@@ -141,6 +148,7 @@ async function page(ch,n,layout,story,dest){
  }
  y=end+54
  for(const [i,s] of lines.entries()){
+  if(coda&&s===lines.at(-1))y=coda.y+coda.h+54
   const top=s===above,Y=top?topMargin:y
   balloon(g,gap&&!top&&s!==below[0]?{...s,tip:null}:s,Y,top,ledger,i)
   lettering(s.role+' · '+s.kind+' '+(i+1),s.ru.join('\n'),s.cx,Y+s.h/2,s.z,s.w-s.pad,s.face,s.thought?jade:s.emph?'#a13719':ink,s.slots)
