@@ -130,14 +130,14 @@
    ctx.drawImage(blank,0,0)
    ctx.globalCompositeOperation = 'source-over'
    for (const item of items) {
-    const clack=f.key==='8.27' && item===items[0]
+    const clack=['8.27','10.73'].includes(f.key) && item===items[0]
     // Keep the dots of Ё attached to the four words below them.
-    if (clack && item.rows.length===2 && item.rows[0][3]-item.rows[0][1]<12) {
+    if (clack && item.rows.length===2 && item.rows[0][3]-item.rows[0][1]<12*(f.scene.scale||1)) {
      const [dots,row]=item.rows
      item.rows=[[row[0],dots[1],row[2],row[3]]]
     }
     if (clack || f.key==='8.39' && item===items[0]) item.kind='story'
-    const clicks=clack?4:['4.10','7.49'].includes(f.key)?3:f.key==='4.69'?1:0
+    const clicks=clack?(f.key==='8.27'?4:3):['4.10','7.49'].includes(f.key)?3:f.key==='4.69'?1:0
     item.cuts = item.rows.map(row=>stops(ctx,row,lang,clicks))
     item.count = item.cuts.reduce((n,row)=>n+row.length,0)
    }
